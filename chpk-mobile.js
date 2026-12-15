@@ -1219,13 +1219,15 @@
       if (!el) return;
       el.style.setProperty("overflow-y", "auto", "important");
       el.style.setProperty("overflow-x", "hidden", "important");
+      el.style.setProperty("overscroll-behavior-y", "none", "important");
       el.style.setProperty("height", "auto", "important");
       el.style.setProperty("max-height", "none", "important");
     });
 
     const host = document.getElementById("mPageHost");
     let cur = host ? host.parentElement : null;
-    while (cur && cur !== document.body && cur !== document.documentElement) {
+    let depth = 0;
+    while (cur && cur !== document.body && cur !== document.documentElement && depth < 6) {
       const cs = window.getComputedStyle(cur);
       if (cs.overflowY === "hidden" || cs.overflow === "hidden" || cs.overflowY === "clip") {
         cur.style.setProperty("overflow-y", "visible", "important");
@@ -1235,6 +1237,7 @@
         cur.style.setProperty("position", "relative", "important");
       }
       cur = cur.parentElement;
+      depth += 1;
     }
   }
 
@@ -1285,8 +1288,7 @@
 
     unlockMobileScrollContainers();
     ensureMainBellBanner();
-    window.scrollTo({ top: 0, behavior: "instant" });
-    setTimeout(unlockMobileScrollContainers, 80);
+    window.scrollTo(0, 0);
   }
 
   function init() {
@@ -1326,10 +1328,18 @@
     renderScreen();
     ensureMainBellBanner();
     setInterval(ensureMainBellBanner, 30000);
+    let lastWidth = window.innerWidth;
+    let resizeTimer = null;
     window.addEventListener("resize", () => {
-      renderScreen();
-      ensureMainBellBanner();
-    });
+      const curWidth = window.innerWidth;
+      if (curWidth === lastWidth) return;
+      lastWidth = curWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        renderScreen();
+        ensureMainBellBanner();
+      }, 120);
+    }, { passive: true });
   }
 
   if (document.readyState === "loading") {
