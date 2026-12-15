@@ -495,15 +495,21 @@
       document.getElementById("mMainBellBanner")?.remove();
       return;
     }
-    const grid = document.querySelector(".content-grid") || document.querySelector(".dashboard-content");
-    if (!grid) return;
+    const dash = document.querySelector(".dashboard-content");
+    const grid = document.querySelector(".content-grid");
+    const targetParent = grid || dash;
+    if (!targetParent) return;
 
     let banner = document.getElementById("mMainBellBanner");
     if (!banner) {
       banner = document.createElement("div");
       banner.id = "mMainBellBanner";
-      banner.className = "m-main-bell-banner";
-      grid.insertBefore(banner, grid.firstChild);
+      banner.className = "m-main-bell-banner m-only-ui";
+      if (dash && grid && grid.parentNode === dash) {
+        dash.insertBefore(banner, grid);
+      } else {
+        targetParent.insertBefore(banner, targetParent.firstChild);
+      }
     }
 
     const info = getCurrentBellInfo();
@@ -1208,12 +1214,38 @@
     paintNotes();
   }
 
+  function unlockMobileScrollContainers() {
+    [document.documentElement, document.body].forEach((el) => {
+      if (!el) return;
+      el.style.setProperty("overflow-y", "auto", "important");
+      el.style.setProperty("overflow-x", "hidden", "important");
+      el.style.setProperty("height", "auto", "important");
+      el.style.setProperty("max-height", "none", "important");
+    });
+
+    const host = document.getElementById("mPageHost");
+    let cur = host ? host.parentElement : null;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      const cs = window.getComputedStyle(cur);
+      if (cs.overflowY === "hidden" || cs.overflow === "hidden" || cs.overflowY === "clip") {
+        cur.style.setProperty("overflow-y", "visible", "important");
+        cur.style.setProperty("overflow-x", "hidden", "important");
+      }
+      if (cs.position === "fixed") {
+        cur.style.setProperty("position", "relative", "important");
+      }
+      cur = cur.parentElement;
+    }
+  }
+
   function renderScreen() {
     if (!isMobile()) {
+      document.documentElement.classList.remove("m-mobile-html");
       document.body.classList.remove("m-mobile-active", "m-page-open");
       return;
     }
 
+    document.documentElement.classList.add("m-mobile-html");
     document.body.classList.add("m-mobile-active");
     document.body.setAttribute("data-m-tab", activeTab);
 
@@ -1251,8 +1283,10 @@
       renderNotesPage(host);
     }
 
+    unlockMobileScrollContainers();
     ensureMainBellBanner();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setTimeout(unlockMobileScrollContainers, 80);
   }
 
   function init() {
