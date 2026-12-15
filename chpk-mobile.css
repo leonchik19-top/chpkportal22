@@ -24,6 +24,7 @@
     max-height: none !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
+    overscroll-behavior-y: none !important;
     -webkit-overflow-scrolling: touch !important;
   }
 
@@ -199,11 +200,11 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-bottom: 24px;
+    padding-bottom: 28px;
     overflow: visible !important;
     height: auto !important;
     max-height: none !important;
-    animation: mPageIn 0.18s ease-out;
+    overscroll-behavior-y: contain;
   }
 
   @keyframes mPageIn {
