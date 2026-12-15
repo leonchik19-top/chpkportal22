@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вариант 1 — Крупный логотип ЧПК справа в баннере</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-surface: #ffffff;
+      --bg-muted: #f2f6fc;
+      --border-subtle: #dde5f0;
+      --text-primary: #14213d;
+      --text-secondary: #33486b;
+      --text-muted: #64748b;
+      --accent-primary: #1d4ed8;
+    }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: #e9eff7;
+      color: var(--text-primary);
+      padding: 28px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    body.night-mode {
+      --bg-surface: #131c2e;
+      --bg-muted: #19263f;
+      --border-subtle: #2b3c5c;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-primary: #60a5fa;
+      background: #0b1220;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .theme-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .welcome-copy h1 {
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+    .welcome-copy h1 em {
+      font-style: normal;
+      color: var(--accent-primary);
+    }
+    .welcome-copy p {
+      margin: 0 0 18px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 620px;
+    }
+    .banner-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner-button {
+      border: none;
+      background: var(--accent-primary);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .banner-button-ghost {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+  <style id="chpk-welcome-banner-right-logo">
+  .welcome-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 28px 32px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #f8fbff 0%, #eaf1fb 100%);
+    color: #14213d;
+    border: 1px solid #d5e0ef;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+
+  body.night-mode .welcome-banner {
+    background: linear-gradient(135deg, #0f2347 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-color: #2b3c5c;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  }
+
+  .welcome-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .welcome-copy .date-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #1d4ed8;
+  }
+
+  body.night-mode .welcome-copy .date-label {
+    color: #93c5fd;
+  }
+
+  .welcome-copy h1 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.2vw, 36px);
+    line-height: 1.15;
+    font-weight: 800;
+    color: #14213d;
+  }
+
+  body.night-mode .welcome-copy h1 {
+    color: #ffffff;
+  }
+
+  .welcome-copy h1 em {
+    font-style: normal;
+    color: #1d4ed8;
+  }
+
+  body.night-mode .welcome-copy h1 em {
+    color: #93c5fd;
+  }
+
+  .welcome-copy p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #33486b;
+    max-width: 580px;
+  }
+
+  body.night-mode .welcome-copy p {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .welcome-banner .banner-button-ghost {
+    border: 1px solid #b8c9e2;
+    background: #ffffff;
+    color: #14213d;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .welcome-banner .banner-button-ghost:hover {
+    background: #eef4fc;
+    border-color: #1d4ed8;
+    color: #1d4ed8;
+  }
+
+  body.night-mode .welcome-banner .banner-button-ghost {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  body.night-mode .welcome-banner .banner-button-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .chpk-banner-right-logo {
+    flex: 0 0 auto;
+    width: 248px;
+    min-width: 220px;
+    min-height: 228px;
+    padding: 18px 16px 16px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, #0f2347 0%, #1d4ed8 62%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 16px 34px rgba(29, 78, 216, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    position: relative;
+  }
+
+  .chpk-banner-right-logo svg {
+    width: 128px;
+    height: 128px;
+    display: block;
+    filter: drop-shadow(0 8px 16px rgba(8, 15, 35, 0.28));
+  }
+
+  .chpk-banner-logo-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+  }
+
+  .chpk-banner-logo-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  @media (max-width: 860px) {
+    .welcome-banner {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 22px 20px;
+    }
+
+    .chpk-banner-right-logo {
+      width: 100%;
+      min-width: 0;
+      min-height: 150px;
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 16px 20px;
+      gap: 16px;
+    }
+
+    .chpk-banner-right-logo svg {
+      width: 86px;
+      height: 86px;
+      flex-shrink: 0;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <b>Вариант 1 · Крупный логотип ЧПК справа (дата сверху над «Добро пожаловать»)</b>
+      <button type="button" class="theme-btn" id="themeBtn">☾ Ночной режим</button>
+    </div>
+
+    <section class="welcome-banner">
+      <div class="welcome-copy">
+        <span class="date-label" id="todayLabel">Вторник, 15 декабря 2026</span>
+        <h1>Добро пожаловать<br><em>в студенческую жизнь ЧПК!</em></h1>
+        <p>Всё важное для учёбы, «Профессионалитета», центра «IT-куб», проектов и событий Чувашского педагогического колледжа им. Н.В. Никольского.</p>
+        <div class="banner-actions">
+          <button type="button" class="banner-button">Открыть расписание →</button>
+          <button type="button" class="banner-button-ghost">Открыть галерею</button>
+        </div>
+      </div>
+      <div class="chpk-banner-right-logo" aria-label="Эмблема ЧПК им. Н.В. Никольского">
+            <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="64" cy="64" r="56" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.38)" stroke-width="2.5"/>
+              <circle cx="64" cy="64" r="45" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M64 26L98 41L64 56L30 41L64 26Z" fill="#ffffff"/>
+              <path d="M43 49V65C43 72.5 52.4 78 64 78C75.6 78 85 72.5 85 65V49L64 58.5L43 49Z" fill="rgba(255,255,255,0.88)"/>
+              <path d="M98 41V66" stroke="#93c5fd" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="98" cy="69" r="4.5" fill="#bfdbfe"/>
+              <rect x="34" y="84" width="60" height="22" rx="11" fill="#ffffff"/>
+              <text x="64" y="99" fill="#0f2347" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="900" text-anchor="middle" letter-spacing="1.2">ЧПК</text>
+            </svg>
+            <div>
+              <div class="chpk-banner-logo-title">ЧПК</div>
+              <div class="chpk-banner-logo-sub">им. Н.В. Никольского<br>ПРОФЕССИОНАЛИТЕТ · РЧ</div>
+            </div>
+          </div>
+    </section>
+  </div>
+
+  <script>
+    const d = new Date();
+    const el = document.getElementById("todayLabel");
+    if (el) {
+      const formatted = d.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      el.textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    }
+    document.getElementById("themeBtn")?.addEventListener("click", () => {
+      document.body.classList.toggle("night-mode");
+    });
+  </script>
+</body>
+</html>

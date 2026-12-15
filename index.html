@@ -1,0 +1,3120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Студенческий портал | ЧПК им. Н.В. Никольского</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="chpk-enhancements.css" />
+<link rel="stylesheet" href="chpk-mobile.css" />
+  <style>
+    /* Увеличенное окно витрины галереи */
+    .sc-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 23, 46, 0.68);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 1200;
+    }
+
+    .sc-backdrop.open {
+      display: flex;
+    }
+
+    .sc-modal {
+      width: min(97vw, 1520px);
+      height: min(95vh, 980px);
+      background: var(--bg-surface, #ffffff);
+      color: var(--text-primary, #14213d);
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      box-shadow: 0 28px 68px rgba(12, 23, 46, 0.36);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sc-head {
+      background: var(--bg-surface, #ffffff);
+      color: var(--text-primary, #14213d);
+      padding: 18px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-subtle, #e1e8f0);
+    }
+
+    .sc-overline {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-primary, #1d4ed8);
+      margin-bottom: 4px;
+    }
+
+    .sc-head h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary, #14213d);
+    }
+
+    .sc-head small {
+      color: var(--text-muted, #64748b);
+      font-size: 12.5px;
+    }
+
+    .sc-close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      background: var(--bg-muted, #f4f7fb);
+      color: var(--text-secondary, #33486b);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .sc-close-btn:hover {
+      background: var(--accent-primary, #1d4ed8);
+      border-color: var(--accent-primary, #1d4ed8);
+      color: #ffffff;
+    }
+
+    .sc-close-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .sc-toolbar {
+      display: flex;
+      gap: 14px;
+      padding: 14px 26px;
+      background: var(--bg-muted, #f4f7fb);
+      border-bottom: 1px solid var(--border-subtle, #e1e8f0);
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sc-tab-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sc-tab-btn {
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      background: var(--bg-surface, #ffffff);
+      color: var(--text-secondary, #33486b);
+      padding: 9px 17px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .sc-tab-btn:hover {
+      border-color: var(--accent-primary, #1d4ed8);
+      color: var(--accent-primary, #1d4ed8);
+    }
+
+    .sc-tab-btn.active {
+      background: var(--accent-primary, #1d4ed8);
+      border-color: var(--accent-primary, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.08);
+    }
+
+    .sc-filter-panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      border-radius: 12px;
+      padding: 5px 9px;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.06);
+    }
+
+    .sc-filter-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted, #64748b);
+      padding-left: 4px;
+    }
+
+    .sc-pill-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .sc-pill-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary, #33486b);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .sc-pill-btn:hover {
+      background: var(--bg-muted, #f4f7fb);
+      color: var(--text-primary, #14213d);
+    }
+
+    .sc-pill-btn.active {
+      background: var(--accent-primary, #1d4ed8);
+      color: #ffffff;
+    }
+
+    .sc-select {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      background: var(--bg-muted, #f4f7fb);
+      color: var(--text-primary, #14213d);
+      padding: 0 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .sc-select:focus {
+      border-color: var(--accent-primary, #1d4ed8);
+    }
+
+    .sc-body {
+      padding: 24px 26px 30px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .sc-spotlight {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      background: var(--bg-muted, #f4f7fb);
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+
+    .sc-spotlight-img {
+      aspect-ratio: 16 / 9;
+      max-height: 430px;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: zoom-in;
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      background: #0c2346;
+    }
+
+    .sc-spotlight-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+
+    .sc-spotlight-img:hover img {
+      transform: scale(1.02);
+    }
+
+    .sc-spotlight-badge {
+      display: inline-block;
+      background: var(--accent-primary, #1d4ed8);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .sc-spotlight h3 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-primary, #14213d);
+    }
+
+    .sc-spotlight p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--text-secondary, #33486b);
+      line-height: 1.55;
+    }
+
+    .sc-primary-btn {
+      border: none;
+      background: var(--accent-primary, #1d4ed8);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.08);
+      transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .sc-primary-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .sc-albums-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .sc-album-card {
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-surface, #ffffff);
+      transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.06);
+    }
+
+    .sc-album-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(20, 33, 61, 0.12);
+      border-color: var(--accent-primary, #1d4ed8);
+    }
+
+    .sc-album-cover {
+      aspect-ratio: 16 / 10;
+      cursor: zoom-in;
+      overflow: hidden;
+      background: var(--bg-muted, #f4f7fb);
+    }
+
+    .sc-album-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+
+    .sc-album-cover:hover img {
+      transform: scale(1.03);
+    }
+
+    .sc-album-info {
+      padding: 15px 17px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .sc-album-top {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-primary, #1d4ed8);
+    }
+
+    .sc-album-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary, #14213d);
+      cursor: pointer;
+    }
+
+    .sc-album-title:hover {
+      color: var(--accent-primary, #1d4ed8);
+    }
+
+    .sc-album-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted, #64748b);
+      line-height: 1.48;
+    }
+
+    .sc-event-row {
+      display: grid;
+      grid-template-columns: 200px 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 15px;
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      border-radius: 14px;
+      background: var(--bg-surface, #ffffff);
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.06);
+    }
+
+    .sc-event-row img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .sc-event-row h4 {
+      margin: 4px 0 6px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary, #14213d);
+    }
+
+    .sc-event-row p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted, #64748b);
+    }
+
+    /* Просмотрщик фото почти на всю страницу */
+    .sc-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 15, 30, 0.9);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 1400;
+    }
+
+    .sc-lightbox.open {
+      display: flex;
+    }
+
+    .sc-lightbox-card {
+      width: 97vw;
+      height: 95vh;
+      max-width: 1760px;
+      max-height: 96vh;
+      background: var(--bg-surface, #ffffff);
+      color: var(--text-primary, #14213d);
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle, #e1e8f0);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.65);
+    }
+
+    .sc-lb-media {
+      position: relative;
+      background: #070e1c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-height: 300px;
+      padding: 16px;
+    }
+
+    .sc-lb-media img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .sc-lb-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(20, 33, 61, 0.82);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .sc-lb-arrow:hover {
+      background: var(--accent-primary, #1d4ed8);
+      border-color: var(--accent-primary, #1d4ed8);
+    }
+
+    .sc-lb-arrow.prev { left: 18px; }
+    .sc-lb-arrow.next { right: 18px; }
+
+    .sc-lb-arrow svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .sc-lb-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border-subtle, #e1e8f0);
+      background: var(--bg-surface, #ffffff);
+    }
+
+    .sc-lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted, #64748b);
+    }
+
+    .sc-lb-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary, #14213d);
+      line-height: 1.3;
+    }
+
+    .sc-lb-meta {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-primary, #1d4ed8);
+    }
+
+    .sc-lb-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary, #33486b);
+      line-height: 1.58;
+    }
+
+    .sc-lb-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle, #e1e8f0);
+    }
+
+    .sc-lb-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-primary, #1d4ed8);
+      text-decoration: none;
+    }
+
+    @media (max-width: 1100px) {
+      .sc-lightbox-card {
+        width: 98vw;
+        height: 96vh;
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(52vh, 1fr) auto;
+      }
+      .sc-lb-body {
+        border-left: none;
+        border-top: 1px solid var(--border-subtle, #e1e8f0);
+        max-height: 40vh;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sc-spotlight, .sc-albums-grid {
+        grid-template-columns: 1fr;
+      }
+      .sc-event-row {
+        grid-template-columns: 1fr;
+      }
+      .sc-filter-panel {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  
+    /* === ИНТЕРФЕЙС ЛАЙКОВ И КОММЕНТАРИЕВ В СТИЛЕ ВК (ПРАВАЯ ПАНЕЛЬ ПРОСМОТРЩИКА) === */
+    .sc-lb-body {
+      padding: 16px 18px !important;
+      gap: 10px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      background: var(--bg-surface, #ffffff);
+    }
+
+    .sc-lb-header-block {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle, #e1e8f0);
+    }
+
+    .sc-lb-title {
+      font-size: 16.5px !important;
+      line-height: 1.3 !important;
+      margin: 0 !important;
+    }
+
+    .sc-lb-meta {
+      font-size: 11.5px !important;
+    }
+
+    .sc-lb-desc {
+      font-size: 12.5px !important;
+      line-height: 1.45 !important;
+      margin: 0 !important;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+
+    .vk-like-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-subtle, #e1e8f0);
+    }
+
+    .vk-like-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vk-action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-muted, #f0f2f5);
+      color: var(--text-secondary, #576376);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+      cursor: pointer;
+    }
+
+    .vk-action-pill:hover {
+      background: var(--accent-soft, #e5ebf5);
+      color: var(--text-primary, #14213d);
+    }
+
+    .vk-action-pill:active {
+      transform: scale(0.96);
+    }
+
+    .vk-action-pill svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .vk-action-pill.is-liked {
+      background: rgba(255, 51, 71, 0.12);
+      color: #ff3347;
+      font-weight: 700;
+    }
+
+    body.night-mode .vk-action-pill.is-liked {
+      background: rgba(255, 77, 94, 0.2);
+      color: #ff6b7a;
+    }
+
+    .vk-action-pill.is-liked svg {
+      fill: #ff3347;
+      stroke: #ff3347;
+    }
+
+    .vk-views-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted, #64748b);
+      padding-right: 4px;
+    }
+
+    .vk-comments-section {
+      flex: 1 1 auto;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .vk-comments-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary, #33486b);
+      padding-bottom: 8px;
+    }
+
+    .vk-comments-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .vk-comment-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 9px;
+      align-items: start;
+      padding: 6px 8px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+    }
+
+    .vk-comment-item:hover {
+      background: var(--bg-muted, #f4f7fb);
+    }
+
+    .vk-comment-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2688eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .vk-comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vk-comment-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vk-comment-author-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vk-comment-author {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-primary, #2688eb);
+    }
+
+    .vk-comment-group {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted, #64748b);
+    }
+
+    .vk-comment-text {
+      font-size: 13px;
+      line-height: 1.42;
+      color: var(--text-primary, #14213d);
+      word-break: break-word;
+    }
+
+    .vk-comment-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-muted, #64748b);
+    }
+
+    .vk-comment-like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted, #64748b);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .vk-comment-like-btn:hover {
+      background: var(--bg-muted, #e8eef5);
+      color: var(--text-primary, #14213d);
+    }
+
+    .vk-comment-like-btn.is-liked {
+      color: #ff3347;
+    }
+
+    .vk-comments-empty {
+      padding: 16px 8px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted, #64748b);
+    }
+
+    .vk-comment-compose {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle, #e1e8f0);
+      background: var(--bg-surface, #ffffff);
+    }
+
+    .vk-compose-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-soft, #e8f0fe);
+      color: var(--accent-primary, #1d4ed8);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .vk-compose-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vk-comment-input {
+      width: 100%;
+      height: 34px;
+      border-radius: 17px;
+      border: 1px solid var(--border-subtle, #dce3ec);
+      background: var(--bg-muted, #f2f3f5);
+      color: var(--text-primary, #14213d);
+      padding: 0 13px;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .vk-comment-input:focus {
+      background: var(--bg-surface, #ffffff);
+      border-color: #2688eb;
+    }
+
+    .vk-comment-send-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 17px;
+      border: none;
+      background: #2688eb;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+      cursor: pointer;
+    }
+
+    .vk-comment-send-btn:hover {
+      background: #1a73d1;
+    }
+
+    .vk-comment-send-btn:active {
+      transform: scale(0.96);
+    }
+
+    .vk-card-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle, #e1e8f0);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted, #64748b);
+    }
+
+    .vk-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .vk-stat-chip.is-liked {
+      color: #ff3347;
+    }
+
+    .sc-lb-footer {
+      margin-top: 0 !important;
+      padding-top: 8px !important;
+      border-top: 1px solid var(--border-subtle, #e1e8f0);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 1100px) {
+      .sc-lb-body {
+        max-height: 46vh !important;
+      }
+    }
+
+  </style>
+
+  <style id="chpk-profile-gallery-fixes">
+    .gallery-thumb img, .gallery-item img {
+      filter: none !important;
+      image-rendering: auto;
+      backface-visibility: hidden;
+      transform: translateZ(0);
+    }
+    .gallery-thumb { overflow: hidden; }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .g-contact-hint { display:block; margin-top:6px; color:var(--text-muted,#64748b); font-size:12px; }
+    .g-contact-edit-btn {
+      display:inline-flex; align-items:center; gap:6px; margin-top:8px;
+      padding:7px 11px; border:1px solid var(--border-subtle,#e1e8f0);
+      border-radius:9px; background:var(--bg-muted,#f4f7fb);
+      color:var(--accent-primary,#1d4ed8); font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .g-contact-edit-btn:hover { border-color:var(--accent-primary,#1d4ed8); }
+    .g-profile-avatar-preview img, #topAvatar img, #gpAvatarLarge img, #gChipAvatar img {
+      display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit;
+    }
+  </style>
+<style id="chpk-welcome-banner-right-logo">
+  .welcome-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 28px 32px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #f8fbff 0%, #eaf1fb 100%);
+    color: #14213d;
+    border: 1px solid #d5e0ef;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+
+  body.night-mode .welcome-banner {
+    background: linear-gradient(135deg, #0f2347 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-color: #2b3c5c;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  }
+
+  .welcome-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .welcome-copy .date-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #1d4ed8;
+  }
+
+  body.night-mode .welcome-copy .date-label {
+    color: #93c5fd;
+  }
+
+  .welcome-copy h1 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.2vw, 36px);
+    line-height: 1.15;
+    font-weight: 800;
+    color: #14213d;
+  }
+
+  body.night-mode .welcome-copy h1 {
+    color: #ffffff;
+  }
+
+  .welcome-copy h1 em {
+    font-style: normal;
+    color: #1d4ed8;
+  }
+
+  body.night-mode .welcome-copy h1 em {
+    color: #93c5fd;
+  }
+
+  .welcome-copy p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #33486b;
+    max-width: 580px;
+  }
+
+  body.night-mode .welcome-copy p {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .welcome-banner .banner-button-ghost {
+    border: 1px solid #b8c9e2;
+    background: #ffffff;
+    color: #14213d;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .welcome-banner .banner-button-ghost:hover {
+    background: #eef4fc;
+    border-color: #1d4ed8;
+    color: #1d4ed8;
+  }
+
+  body.night-mode .welcome-banner .banner-button-ghost {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  body.night-mode .welcome-banner .banner-button-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .chpk-banner-right-logo {
+    flex: 0 0 auto;
+    width: 248px;
+    min-width: 220px;
+    min-height: 228px;
+    padding: 18px 16px 16px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, #0f2347 0%, #1d4ed8 62%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 16px 34px rgba(29, 78, 216, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    position: relative;
+  }
+
+  .chpk-banner-right-logo svg {
+    width: 128px;
+    height: 128px;
+    display: block;
+    filter: drop-shadow(0 8px 16px rgba(8, 15, 35, 0.28));
+  }
+
+  .chpk-banner-logo-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+  }
+
+  .chpk-banner-logo-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  @media (max-width: 860px) {
+    .welcome-banner {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 22px 20px;
+    }
+
+    .chpk-banner-right-logo {
+      width: 100%;
+      min-width: 0;
+      min-height: 150px;
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 16px 20px;
+      gap: 16px;
+    }
+
+    .chpk-banner-right-logo svg {
+      width: 86px;
+      height: 86px;
+      flex-shrink: 0;
+    }
+  }
+</style>
+
+<style id="chpk-unified-theme-layers">
+/* === CHPK MULTI-LAYER LIGHT & NIGHT SURFACES === */
+:root {
+  --bg-page: #dde6f2;
+  --bg-surface: #eef3f9;
+  --bg-elevated: #f6f9fd;
+  --bg-muted: #e3ebf5;
+  --bg-sidebar: #e7eef8;
+  --text-primary: #14213d;
+  --text-secondary: #2d4368;
+  --text-muted: #5b6f8e;
+  --border-subtle: #c5d2e4;
+}
+
+body.night-mode {
+  --bg-page: #080d18;
+  --bg-surface: #10192b;
+  --bg-elevated: #162238;
+  --bg-muted: #1b2840;
+  --bg-sidebar: #0c1322;
+  --text-primary: #eef4ff;
+  --text-secondary: #c3d1e8;
+  --text-muted: #8fa2c2;
+  --border-subtle: #253654;
+}
+
+body:not(.night-mode),
+body:not(.night-mode) .app-shell,
+body:not(.night-mode) .main-area,
+body:not(.night-mode) .dashboard-content {
+  background-color: var(--bg-page) !important;
+}
+
+body:not(.night-mode) .topbar {
+  background-color: rgba(235, 241, 250, 0.94) !important;
+  border-bottom-color: var(--border-subtle) !important;
+}
+
+body:not(.night-mode) .sidebar {
+  background-color: var(--bg-sidebar) !important;
+  border-right-color: var(--border-subtle) !important;
+}
+
+body:not(.night-mode) .block,
+body:not(.night-mode) .widget,
+body:not(.night-mode) .help-card,
+body:not(.night-mode) .modal-box,
+body:not(.night-mode) .g-auth-card,
+body:not(.night-mode) .google-profile-popover,
+body:not(.night-mode) .sc-modal,
+body:not(.night-mode) .sc-lightbox-card {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* Карточки внутри расписания, новостей, событий, направлений и модалок в светлом режиме */
+body:not(.night-mode) #scheduleModal .chpk-schedule-layout {
+  background-color: #dde6f2 !important;
+  border-color: #c2d0e3 !important;
+}
+
+body:not(.night-mode) #scheduleModal #weekScheduleGrid.week-schedule-grid > *,
+body:not(.night-mode) .shot-day-card,
+body:not(.night-mode) .news-hero-card,
+body:not(.night-mode) .news-compact-card,
+body:not(.night-mode) .event-card,
+body:not(.night-mode) .c1-card,
+body:not(.night-mode) .resource-card,
+body:not(.night-mode) .hub-card,
+body:not(.night-mode) .stipend-check-row,
+body:not(.night-mode) .stipend-breakdown,
+body:not(.night-mode) .sc-album-card,
+body:not(.night-mode) .sc-event-row,
+body:not(.night-mode) .sc-lb-body {
+  background-color: var(--bg-elevated) !important;
+  border-color: #c5d2e4 !important;
+}
+
+body:not(.night-mode) .shot-lesson:not(.is-rep),
+body:not(.night-mode) .bell-slot:not(.is-now),
+body:not(.night-mode) .replacement-item,
+body:not(.night-mode) .note-card,
+body:not(.night-mode) .fav-item-row,
+body:not(.night-mode) .quest-item,
+body:not(.night-mode) .cal-ev-item,
+body:not(.night-mode) .sc-spotlight {
+  background-color: #e6eef8 !important;
+  border-color: #c4d1e3 !important;
+}
+
+body:not(.night-mode) .welcome-banner {
+  background: linear-gradient(135deg, #cfddf0 0%, #b7cae6 100%) !important;
+  border-color: #a4badb !important;
+}
+
+body:not(.night-mode) .chpk-banner-right-logo {
+  background: linear-gradient(155deg, #102447 0%, #1d4ed8 65%, #2563eb 100%) !important;
+}
+
+/* Глубокие многослойные поверхности для ночного режима */
+body.night-mode,
+body.night-mode .app-shell,
+body.night-mode .main-area,
+body.night-mode .dashboard-content {
+  background-color: var(--bg-page) !important;
+}
+
+body.night-mode .topbar {
+  background-color: rgba(12, 19, 34, 0.92) !important;
+  border-bottom-color: var(--border-subtle) !important;
+}
+
+body.night-mode .sidebar {
+  background-color: var(--bg-sidebar) !important;
+  border-right-color: var(--border-subtle) !important;
+}
+
+body.night-mode .block,
+body.night-mode .widget,
+body.night-mode .modal-box,
+body.night-mode .g-auth-card,
+body.night-mode .google-profile-popover,
+body.night-mode .sc-modal,
+body.night-mode .sc-lightbox-card {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+body.night-mode #scheduleModal .chpk-schedule-layout {
+  background-color: #0b1220 !important;
+  border-color: #21314d !important;
+}
+
+body.night-mode #scheduleModal #weekScheduleGrid.week-schedule-grid > *,
+body.night-mode .shot-day-card,
+body.night-mode .news-hero-card,
+body.night-mode .news-compact-card,
+body.night-mode .event-card,
+body.night-mode .c1-card,
+body.night-mode .resource-card,
+body.night-mode .hub-card,
+body.night-mode .stipend-check-row,
+body.night-mode .stipend-breakdown,
+body.night-mode .sc-album-card,
+body.night-mode .sc-event-row,
+body.night-mode .sc-lb-body {
+  background-color: var(--bg-elevated) !important;
+  border-color: #2a3d5e !important;
+}
+
+body.night-mode .shot-lesson:not(.is-rep),
+body.night-mode .bell-slot:not(.is-now),
+body.night-mode .replacement-item,
+body.night-mode .note-card,
+body.night-mode .fav-item-row,
+body.night-mode .quest-item,
+body.night-mode .cal-ev-item,
+body.night-mode .sc-spotlight {
+  background-color: #111b2e !important;
+  border-color: #243552 !important;
+}
+
+body.night-mode .help-card {
+  background: linear-gradient(145deg, #13213a 0%, #192c4d 100%) !important;
+  border-color: #2b4269 !important;
+}
+
+body.night-mode .welcome-banner {
+  background: linear-gradient(135deg, #0c1933 0%, #162e5e 58%, #1d4ed8 100%) !important;
+  border-color: #284273 !important;
+}
+</style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Главное меню">
+      <a class="brand" href="#dashboard">
+        <span class="brand-logo">ЧПК</span>
+        <div class="brand-title-wrap">
+          <span class="brand-title">Студенческий портал</span>
+          <span class="brand-sub">им. Н.В. Никольского</span>
+        </div>
+      </a>
+
+      <div class="side-label">МЕНЮ</div>
+      <nav class="side-nav" id="mainSideNav">
+        <a class="side-link active" href="#dashboard" data-nav="dashboard"><span class="nav-icon">▦</span>Главная</a>
+        <button class="side-link" type="button" id="navScheduleBtn"><span class="nav-icon">▣</span>Расписание</button>
+        <button class="side-link" type="button" id="navStipendBtn"><span class="nav-icon">₽</span>Стипендия</button>
+        <a class="side-link" href="#news" data-nav="news"><span class="nav-icon">▤</span>Новости</a>
+        <a class="side-link" href="#events" data-nav="events"><span class="nav-icon">✦</span>Мероприятия <span class="side-badge" id="sidebarEventsCount">0</span></a>
+        <a class="side-link" href="#activities" data-nav="activities"><span class="nav-icon">◈</span>Направления</a>
+        <a class="side-link" href="#students" data-nav="students"><span class="nav-icon">♧</span>Полезное</a>
+        <a class="side-link" href="#chpkHub" data-nav="chpkHub"><span class="nav-icon">❖</span>Проекты ЧПК</a>
+        <button class="side-link" type="button" id="openGalleryBtn"><span class="nav-icon">▧</span>Галерея</button>
+        <button class="side-link" type="button" id="openFeedbackBtn"><span class="nav-icon">✉</span>Обратная связь</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="side-link" href="https://chpk.rchuv.ru/" target="_blank" rel="noopener">
+          <span class="nav-icon">↗</span>Сайт колледжа
+        </a>
+        <button class="side-link theme-toggle-row" id="themeToggleBtn" type="button" role="switch" aria-checked="false">
+          <span class="theme-toggle-left">
+            <span class="nav-icon" id="themeIcon">☾</span>
+            <span id="themeLabel">Ночной режим</span>
+          </span>
+          <span class="theme-switch" aria-hidden="true"></span>
+        </button>
+        <div class="sidebar-note">
+          <b>✦ Твоя студенческая жизнь</b>
+          <small>Учись · Участвуй · Развивайся</small>
+        </div>
+        <span class="side-copy">© 2026 · ГАПОУ ЧР «ЧПК»</span>
+      </div>
+    </aside>
+
+    <main class="main-area" id="dashboard">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenuBtn" type="button" aria-label="Открыть меню">☰</button>
+
+        <div class="search-wrap" id="searchWrap">
+          <input id="siteSearch" type="search" placeholder="Поиск по порталу (мероприятия, новости, корпуса, пары)..." aria-label="Поиск по порталу" autocomplete="off" />
+          <button id="searchClear" class="search-clear-btn" type="button" aria-label="Очистить поиск" hidden>×</button>
+          <button id="searchSubmit" type="button" aria-label="Найти">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8"></circle>
+              <path d="m16 16 5 5"></path>
+            </svg>
+          </button>
+          <div id="searchResults" class="search-results" role="listbox" hidden></div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-button" id="notifyBtn" type="button" aria-label="Уведомления" title="Уведомления">
+            🔔<span class="notif-dot" id="notifDot"></span>
+          </button>
+
+          <div class="profile-menu-wrap" id="profileMenuWrap">
+            <button class="profile" id="profileBtn" type="button" aria-expanded="false" aria-haspopup="true">
+              <span class="avatar" id="topAvatar">С</span>
+              <span class="profile-info">
+                <b id="profileName">Студент ЧПК</b>
+                <small id="profileGroup">Личный кабинет</small>
+              </span>
+              <span aria-hidden="true">▾</span>
+            </button>
+
+            <div class="google-profile-popover" id="profilePopover" hidden>
+              <div class="gp-email" id="gpEmail">Гостевой режим · chpk.rchuv.ru</div>
+              <div class="gp-avatar-large" id="gpAvatarLarge">С</div>
+              <div class="gp-greeting" id="gpGreeting">Здравствуйте, Студент!</div>
+              <div class="gp-group-badge" id="gpGroupBadge">Группа не выбрана</div>
+              <div class="gp-id-card" id="gpIdCard">
+                <b>ЦИФРОВОЙ СТУДБИЛЕТ ЧПК</b><br />
+                <span id="gpCardNumber">№ 2026-CHPK-0148 · Активен</span>
+              </div>
+              <div class="gp-actions">
+                <button type="button" class="gp-action-btn" id="gpLoginBtn">→ Войти или создать профиль</button>
+                <button type="button" class="gp-action-btn" id="gpEditProfileBtn" hidden>✎ Редактировать профиль</button>
+                <button type="button" class="gp-action-btn gp-logout" id="gpLogoutBtn" hidden>↪ Выйти из профиля</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="dashboard-content">
+        <section class="welcome-banner">
+          <div class="welcome-copy">
+            <span class="date-label" id="todayLabel">Сегодня</span>
+            <h1>Добро пожаловать<br><em>в студенческую жизнь ЧПК!</em></h1>
+            <p>Всё важное для учёбы, «Профессионалитета», центра «IT-куб», проектов и событий Чувашского педагогического колледжа им. Н.В. Никольского.</p>
+            <div class="banner-actions">
+              <button type="button" class="banner-button" id="bannerScheduleBtn">Открыть расписание →</button>
+              <button type="button" class="banner-button-ghost" id="bannerGalleryBtn">Открыть галерею</button>
+            </div>
+          </div>
+          <div class="chpk-banner-right-logo" aria-label="Эмблема ЧПК им. Н.В. Никольского">
+            <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="64" cy="64" r="56" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.38)" stroke-width="2.5"/>
+              <circle cx="64" cy="64" r="45" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M64 26L98 41L64 56L30 41L64 26Z" fill="#ffffff"/>
+              <path d="M43 49V65C43 72.5 52.4 78 64 78C75.6 78 85 72.5 85 65V49L64 58.5L43 49Z" fill="rgba(255,255,255,0.88)"/>
+              <path d="M98 41V66" stroke="#93c5fd" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="98" cy="69" r="4.5" fill="#bfdbfe"/>
+              <rect x="34" y="84" width="60" height="22" rx="11" fill="#ffffff"/>
+              <text x="64" y="99" fill="#0f2347" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="900" text-anchor="middle" letter-spacing="1.2">ЧПК</text>
+            </svg>
+            <div>
+              <div class="chpk-banner-logo-title">ЧПК</div>
+              <div class="chpk-banner-logo-sub">им. Н.В. Никольского<br>ПРОФЕССИОНАЛИТЕТ · РЧ</div>
+            </div>
+          </div>
+        </section>
+        </section>
+
+        <div class="content-grid">
+          <div class="primary-column">
+            <section class="block" id="news">
+              <div class="block-heading">
+                <div>
+                  <span class="overline">ОФИЦИАЛЬНАЯ ЛЕНТА · CHPK.RCHUV.RU</span>
+                  <h2>Актуальные новости ЧПК им. Н.В. Никольского</h2>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <a class="see-all" href="https://chpk.rchuv.ru/news/" target="_blank" rel="noopener">Все новости ↗</a>
+                </div>
+              </div>
+
+              <div class="news-bento-layout" id="newsBentoLayout" aria-live="polite"></div>
+            </section>
+
+            <section class="block" id="events">
+              <div class="block-heading">
+                <div>
+                  <span class="overline">БУДЬ В ЦЕНТРЕ СОБЫТИЙ</span>
+                  <h2>Мероприятия и события ЧПК</h2>
+                </div>
+                <button type="button" class="primary-button" id="toggleEventBoardForm">+ Добавить мероприятие</button>
+              </div>
+
+              <div class="notifications-strip" id="eventAnnouncements"></div>
+
+              <div class="events-toolbar">
+                <div class="filter-chips" id="eventFilterChips">
+                  <button type="button" class="chip-btn active" data-ev-cat="all">Все</button>
+                  <button type="button" class="chip-btn" data-ev-cat="Движение Первых">Движение Первых</button>
+                  <button type="button" class="chip-btn" data-ev-cat="ССК «ПРОФИ»">ССК «ПРОФИ»</button>
+                  <button type="button" class="chip-btn" data-ev-cat="Медиацентр">Медиацентр «НА СВЯЗИ»</button>
+                  <button type="button" class="chip-btn" data-ev-cat="Творчество">Творчество</button>
+                  <button type="button" class="chip-btn" data-ev-cat="Наука и IT">Наука и IT</button>
+                  <button type="button" class="chip-btn" data-ev-cat="Волонтёрство">Волонтёрство</button>
+                  <button type="button" class="chip-btn" data-ev-cat="Музей ЧПК">Музей ЧПК</button>
+                  <button type="button" class="chip-btn fav-filter" id="filterFavEventsBtn">♥ Избранные</button>
+                </div>
+
+                <div class="events-search-row">
+                  <input type="search" class="events-search-input" id="eventsSearchInput" placeholder="Поиск по названию, клубу или адресу (Декабристов, 17 / Урукова, 8)..." />
+                  <select id="eventsCampusFilter" class="chip-btn" aria-label="Фильтр по корпусу">
+                    <option value="all">Все корпуса</option>
+                    <option value="Корпус № 1">Корпус № 1 · ул. Декабристов, 17</option>
+                    <option value="Корпус № 2">Корпус № 2 · ул. Урукова, 8</option>
+                    <option value="ОСП г. Канаш">ОСП г. Канаш · IT-куб</option>
+                  </select>
+                </div>
+              </div>
+
+              <form class="event-board-form" id="eventBoardForm" hidden>
+                <div class="board-form-grid">
+                  <label>Название мероприятия
+                    <input id="boardEventTitle" type="text" placeholder="Например: Хакатон разработчиков IT-куб" />
+                  </label>
+                  <label>Дата проведения
+                    <input id="boardEventDate" type="date" />
+                  </label>
+                  <label>Направление / организатор
+                    <select id="boardEventCategory">
+                      <option value="Движение Первых">Движение Первых</option>
+                      <option value="ССК «ПРОФИ»">ССК «ПРОФИ»</option>
+                      <option value="Медиацентр">Медиацентр «НА СВЯЗИ ЧПК»</option>
+                      <option value="Творчество">Творчество</option>
+                      <option value="Наука и IT">Наука и IT</option>
+                      <option value="Волонтёрство">Волонтёрство</option>
+                      <option value="Музей ЧПК">Музей ЧПК</option>
+                    </select>
+                  </label>
+                  <label>Корпус / площадка
+                    <select id="boardEventCampus">
+                      <option value="Корпус № 1">Корпус № 1 · ул. Декабристов, 17</option>
+                      <option value="Корпус № 2">Корпус № 2 · ул. Урукова, 8</option>
+                      <option value="ОСП г. Канаш">ОСП г. Канаш · IT-куб</option>
+                    </select>
+                  </label>
+                  <label>Аудитория и время
+                    <input id="boardEventPlace" type="text" placeholder="Актовый зал · 15:00" />
+                  </label>
+                  <label>Описание мероприятия
+                    <input id="boardEventDesc" type="text" placeholder="Кратко о программе, регистрации и участниках" />
+                  </label>
+                </div>
+                <div class="board-form-actions">
+                  <button type="button" class="primary-button" id="publishBoardEvent">Опубликовать на доске</button>
+                  <button type="button" class="secondary-button" id="cancelBoardEvent">Отмена</button>
+                </div>
+              </form>
+
+              <div class="events-board-grid" id="eventsList" aria-live="polite"></div>
+            </section>
+
+            <section class="block" id="activities">
+              <div class="block-heading">
+                <div>
+                  <span class="overline">УЧАСТВУЙ И ПРОБУЙ НОВОЕ</span>
+                  <h2>Направления активности ЧПК</h2>
+                </div>
+              </div>
+
+              <div class="c1-track" id="c1Track"></div>
+
+              <div class="c1-detail-drawer" id="c1DetailDrawer" hidden>
+                <div class="c1-detail-head">
+                  <div>
+                    <span class="pill" id="c1DetailBadge">НАПРАВЛЕНИЕ</span>
+                    <h3 id="c1DetailTitle">Название</h3>
+                  </div>
+                  <button type="button" class="mini-icon-btn" id="c1DetailClose" aria-label="Закрыть">✕</button>
+                </div>
+                <p id="c1DetailDesc"></p>
+                <div class="c1-detail-meta">
+                  <span><strong>Где проходит:</strong> <span id="c1DetailPlace"></span></span>
+                  <span><strong>Как записаться:</strong> <span id="c1DetailJoin"></span></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="block" id="students">
+              <div class="block-heading">
+                <div>
+                  <span class="overline">ПОЛЕЗНЫЕ РЕСУРСЫ И СЕРВИСЫ · CHPK.RCHUV.RU</span>
+                  <h2>Студентам и жизнь корпусов ЧПК</h2>
+                </div>
+                <a class="see-all" href="https://chpk.rchuv.ru/action/studentam" target="_blank" rel="noopener">Раздел на сайте ЧПК ↗</a>
+              </div>
+
+              <div class="bell-card" style="margin-bottom: 14px;">
+                <div class="bell-status-row">
+                  <span class="bell-pill" id="bellCurrentStatus">🔔 Расписание звонков</span>
+                  <small style="color: var(--text-muted); font-weight: 600;">Корпус № 1 (Декабристов, 17) · Корпус № 2 (Урукова, 8)</small>
+                </div>
+                <div class="bell-grid" id="bellScheduleGrid"></div>
+              </div>
+
+              <div class="resource-grid">
+                <a class="resource-card" href="https://chpk.rchuv.ru/" target="_blank" rel="noopener">
+                  <span class="resource-icon">⚡</span>
+                  <b>Федеральный проект «Профессионалитет»</b>
+                  <small>Практика в современных мастерских и взаимодействие с работодателями Чувашии</small>
+                  <i>↗</i>
+                </a>
+                <a class="resource-card" href="https://chpk.rchuv.ru/sveden/common" target="_blank" rel="noopener">
+                  <span class="resource-icon">🏛</span>
+                  <b>Корпуса и отделения ЧПК</b>
+                  <small>Корпус № 1 (ул. Декабристов, 17), Корпус № 2 (ул. Урукова, 8), ОСП г. Канаш</small>
+                  <i>↗</i>
+                </a>
+                <a class="resource-card" href="https://chpk.rchuv.ru/action/studentam" target="_blank" rel="noopener">
+                  <span class="resource-icon">📚</span>
+                  <b>ЭБС «Юрайт» и Госуслуги Моя школа</b>
+                  <small>Электронная библиотека, расписание, горячее питание и Пушкинская карта</small>
+                  <i>↗</i>
+                </a>
+                <a class="resource-card" href="https://chpk.rchuv.ru/action/vospitatelnaya-rabota" target="_blank" rel="noopener">
+                  <span class="resource-icon">⭐</span>
+                  <b>Воспитательная работа и РДДМ</b>
+                  <small>Движение Первых, медиацентр «НА СВЯЗИ ЧПК», служба медиации и ССК «ПРОФИ»</small>
+                  <i>↗</i>
+                </a>
+              </div>
+            </section>
+
+            <section class="block" id="chpkHub">
+              <div class="block-heading">
+                <div>
+                  <span class="overline">ПРОЕКТЫ, КУРСЫ И ЦИФРОВЫЕ СЕРВИСЫ · CHPK.RCHUV.RU</span>
+                  <h2>Актуально в ЧПК им. Н.В. Никольского</h2>
+                </div>
+                <a class="see-all" href="https://chpk.rchuv.ru/" target="_blank" rel="noopener">Официальный сайт ↗</a>
+              </div>
+
+              <div class="chpk-hub-grid">
+                <article class="hub-card">
+                  <div class="hub-photo-wrap">
+                    <span class="news-photo-badge">ФП «ПРОФЕССИОНАЛИТЕТ»</span>
+                    <img id="hubImg1" alt="ФП Профессионалитет и чемпионат молодых мастеров" />
+                  </div>
+                  <div class="hub-body">
+                    <h3>II Региональный чемпионат молодых мастеров</h3>
+                    <p>Мастерские по различным направлениям, проект «Билет в будущее» и всероссийское чемпионатное движение по профессиональному мастерству.</p>
+                    <div class="news-card-foot">
+                      <a class="read-link" href="https://chpk.rchuv.ru/" target="_blank" rel="noopener">Подробнее на сайте →</a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="hub-card">
+                  <div class="hub-photo-wrap">
+                    <span class="news-photo-badge">ЦЕНТР «IT-КУБ»</span>
+                    <img id="hubImg2" alt="Центр цифрового образования IT-куб" />
+                  </div>
+                  <div class="hub-body">
+                    <h3>Центр цифрового образования «IT-куб.Канаш»</h3>
+                    <p>Современные цифровые компетенции, разработка программных решений и проекты в рамках Десятилетия науки и технологий (2022–2031 гг.).</p>
+                    <div class="news-card-foot">
+                      <a class="read-link" href="https://chpk.rchuv.ru/" target="_blank" rel="noopener">Направления IT-куба →</a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="hub-card">
+                  <div class="hub-photo-wrap">
+                    <span class="news-photo-badge">ДОП. ОБРАЗОВАНИЕ</span>
+                    <img id="hubImg3" alt="Курсы и переподготовка ЧПК" />
+                  </div>
+                  <div class="hub-body">
+                    <h3>Курсы и программы переподготовки ЧПК</h3>
+                    <p>Набор на программы: «Фотограф», «Песочная терапия», «Дошкольное образование», «Преподавание в начальных классах» и рабочие профессии.</p>
+                    <div class="news-card-foot">
+                      <a class="read-link" href="https://chpk.rchuv.ru/" target="_blank" rel="noopener">Выбрать программу →</a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              <div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--bg-muted);border:1px solid var(--border-subtle);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:12.5px;">
+                <div>
+                  <b>📍 Адрес колледжа:</b> 428022, Чувашская Республика, г. Чебоксары, ул. Декабристов, д. 17 (Корпус № 1) · ул. Урукова, д. 8 (Корпус № 2)<br>
+                  <b>☎ Приёмная:</b> (8352) 63-15-13 · <b>Факс:</b> (8352) 66-22-21 · <b>✉ E-mail:</b> chpk-nik@rchuv.ru
+                </div>
+                <div>
+                  <b>✦ Тематика 2026 года:</b> Год единства народов России · Год дружбы народов · Год дошкольного образования<br>
+                  <b>🔗 Полезные сервисы:</b> Госуслуги Моя школа · Пушкинская карта · Платформа «Другое дело»
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="right-column">
+            <section class="widget schedule-widget calendar-redesign" id="scheduleWidget">
+              <div class="calendar-banner-top">
+                <h2>Календарь событий</h2>
+                <span style="font-size: 12px; font-weight: 700;">ЧПК</span>
+              </div>
+              <div class="calendar-body">
+                <div class="calendar-top">
+                  <button id="prevMonth" type="button" aria-label="Предыдущий месяц">‹</button>
+                  <b id="monthName">Декабрь 2026</b>
+                  <button id="nextMonth" type="button" aria-label="Следующий месяц">›</button>
+                </div>
+                <div class="weekdays">
+                  <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+                </div>
+                <div class="days" id="calendarDays"></div>
+                <div class="cal-day-events" id="calendarEventList" aria-live="polite"></div>
+                <div class="calendar-foot">
+                  <span><i class="dot dot-blue"></i>События</span>
+                  <span><i class="dot dot-red"></i>Избранное</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="widget" id="activistTrackerWidget">
+              <div class="widget-heading">
+                <h2>Код Активиста ЧПК</h2>
+                <span class="pill" id="questPointsBadge">0 / 100 баллов</span>
+              </div>
+              <div class="quest-progress-bar">
+                <div class="quest-progress-fill" id="questProgressFill"></div>
+              </div>
+              <div id="questList" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </section>
+
+            <section class="widget replacements-widget">
+              <div class="widget-heading">
+                <h2>Замены на сегодня</h2>
+                <button type="button" class="see-all" id="openReplacementsBtn">Все замены</button>
+              </div>
+              <div class="replacement-list" id="todayReplacementsList"></div>
+            </section>
+
+            <section class="widget notes-widget" id="rightNotesWidget">
+              <div class="widget-heading">
+                <h2>Мои заметки</h2>
+                <span class="pill" id="rightNotesCount">0</span>
+              </div>
+              <div class="right-note-form">
+                <input type="text" id="rightNoteTitle" placeholder="Предмет или тема (напр. МДК 01.01)" />
+                <textarea id="rightNoteText" rows="2" placeholder="Напиши заметку, ДЗ или дедлайн..."></textarea>
+                <button type="button" class="primary-button" id="rightNoteAddBtn">+ Добавить заметку</button>
+              </div>
+              <div id="rightNotesList" class="right-notes-list"></div>
+            </section>
+
+            <section class="widget favorites-widget">
+              <div class="widget-heading">
+                <div class="fav-title-wrap">
+                  <span class="fav-heart-badge">♥</span>
+                  <h2>Избранное</h2>
+                </div>
+                <span class="pill" id="favCountBadge">0</span>
+              </div>
+              <div class="favorites-list" id="favoritesList"></div>
+            </section>
+
+            <section class="help-card" id="contacts">
+              <span class="help-icon">✉</span>
+              <div>
+                <b>Нужна помощь?</b>
+                <small>Приёмная: (8352) 63-15-13 · E-mail: chpk-nik@rchuv.ru · Линия «Школа доверия»</small>
+                <a href="https://chpk.rchuv.ru/" target="_blank" rel="noopener">Перейти на chpk.rchuv.ru ↗</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <footer class="footer">
+          <span>© 2000–2026 · ГАПОУ ЧР «Чувашский педагогический колледж им. Н.В. Никольского»</span>
+          <span>428022, г. Чебоксары, ул. Декабристов, 17 · Корпус № 2: ул. Урукова, 8</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ И ПРОФИЛЯ (ТОЧЬ-В-ТОЧЬ КАК НА СКРИНЕ) -->
+  <div class="g-auth-overlay" id="profileModal" hidden aria-hidden="true">
+    <div class="g-auth-backdrop" data-close></div>
+
+    <div class="g-auth-card" role="dialog" aria-modal="true" aria-labelledby="gAuthTitle">
+      <button class="g-auth-close" type="button" data-close aria-label="Закрыть">✕</button>
+
+      <div class="g-auth-header">
+        <div class="g-auth-logo">ЧПК</div>
+        <h2 class="g-auth-title" id="gAuthTitle">Вход</h2>
+        <p class="g-auth-subtitle" id="gAuthSubtitle">Используйте профиль студента ЧПК</p>
+
+        <button type="button" class="g-user-chip" id="gUserChip">
+          <span class="g-chip-avatar" id="gChipAvatar">С</span>
+          <span id="gChipEmail">student@chpk.rchuv.ru</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <div class="g-progress-bar" id="gProgressBar" hidden></div>
+
+      <!-- Шаг 1 входа: Телефон или адрес эл. почты -->
+      <form class="g-auth-step" id="gLoginStep1" novalidate>
+        <div class="g-field">
+          <label for="gLoginEmail">Телефон или адрес эл. почты</label>
+          <input type="email" id="gLoginEmail" placeholder="student@chpk.rchuv.ru" autocomplete="email" required />
+        </div>
+        <div class="g-field-error" id="gLoginEmailErr" hidden></div>
+
+        <button type="button" class="g-link-btn" id="gForgotEmailBtn">Забыли адрес электронной почты?</button>
+
+        <p class="g-helper-text">
+          Работаете на чужом компьютере? Используйте гостевой режим или выйдите из профиля после учёбы.
+        </p>
+
+        <div class="g-auth-footer">
+          <button type="button" class="g-text-btn" id="gGoToRegisterBtn">Создать аккаунт</button>
+          <button type="submit" class="g-primary-btn">Далее</button>
+        </div>
+      </form>
+
+      <!-- Шаг 2 входа: Добро пожаловать / Введите пароль -->
+      <form class="g-auth-step" id="gLoginStep2" hidden novalidate>
+        <div class="g-field">
+          <label for="gLoginPassword">Введите пароль</label>
+          <div class="g-pass-wrap">
+            <input type="password" id="gLoginPassword" placeholder="••••••••••" autocomplete="current-password" required />
+            <button type="button" class="g-pass-eye-btn" id="gToggleLoginPassEye" aria-label="Показать или скрыть пароль" title="Показать или скрыть пароль">👁</button>
+          </div>
+        </div>
+        <div class="g-field-error" id="gLoginPassErr" hidden></div>
+
+        <label class="g-checkbox-row">
+          <input type="checkbox" id="gShowLoginPass" />
+          <span>Показать пароль</span>
+        </label>
+
+        <div class="g-auth-footer">
+          <button type="button" class="g-text-btn" id="gBackToEmailBtn">← Назад</button>
+          <button type="submit" class="g-primary-btn">Войти</button>
+        </div>
+      </form>
+
+      <!-- Регистрация Шаг 1 из 2: Данные студента ЧПК -->
+      <form class="g-auth-step" id="gRegStep1" hidden novalidate>
+        <div class="g-field">
+          <label for="gRegName">Фамилия и имя студента</label>
+          <input type="text" id="gRegName" placeholder="Например: Алексей Соколов" required />
+        </div>
+
+        <div class="g-field-row">
+          <div class="g-field">
+            <label for="gRegCourse">Курс</label>
+            <select id="gRegCourse" required>
+              <option value="" disabled selected>Выберите курс</option>
+              <option value="1">1 курс</option>
+              <option value="2">2 курс</option>
+              <option value="3">3 курс</option>
+              <option value="4">4 курс</option>
+            </select>
+          </div>
+
+          <div class="g-field">
+            <label for="gRegGroup">Учебная группа</label>
+            <select id="gRegGroup" required>
+              <option value="" disabled selected>Выберите группу</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="g-stud-upload-box">
+          <label class="g-stud-upload-btn" for="gRegStudentCard">
+            <span>📄 Фото студенческого билета *</span>
+            <input type="file" id="gRegStudentCard" accept="image/*" required hidden />
+          </label>
+          <span class="g-stud-file-name" id="gRegStudentCardName">Файл не выбран</span>
+        </div>
+        <div class="g-stud-preview-wrap" id="gRegStudentCardPreviewWrap" hidden>
+          <img id="gRegStudentCardPreview" alt="Предпросмотр студенческого билета" />
+        </div>
+
+        <div class="g-field-error" id="gRegStep1Err" hidden></div>
+
+        <div class="g-auth-footer">
+          <button type="button" class="g-text-btn" id="gGoToLoginBtn">Уже есть аккаунт</button>
+          <button type="submit" class="g-primary-btn">Далее</button>
+        </div>
+      </form>
+
+      <!-- Регистрация Шаг 2 из 2: Почта или телефон и пароль -->
+      <form class="g-auth-step" id="gRegStep2" hidden novalidate>
+        <div class="g-field">
+          <label for="gRegContact">Электронная почта или номер телефона</label>
+          <input type="text" id="gRegContact" placeholder="student@chpk.rchuv.ru или +7 900 000-00-00" autocomplete="username" required />
+          <small class="g-contact-hint">Укажите что-то одно: почту или номер телефона.</small>
+        </div>
+
+        <div class="g-field">
+          <label for="gRegPassword">Придумайте пароль</label>
+          <input type="password" id="gRegPassword" placeholder="Не менее 6 символов" autocomplete="new-password" required />
+        </div>
+
+        <label class="g-checkbox-row">
+          <input type="checkbox" id="gShowRegPass" />
+          <span>Показать пароль</span>
+        </label>
+
+        <div class="g-field-error" id="gRegStep2Err" hidden></div>
+
+        <div class="g-auth-footer">
+          <button type="button" class="g-text-btn" id="gRegBackBtn">← Назад</button>
+          <button type="submit" class="g-primary-btn">Создать профиль</button>
+        </div>
+      </form>
+
+      <!-- Профиль студента / Редактирование -->
+      <form class="g-auth-step" id="gEditStep" hidden novalidate>
+        <section class="g-profile-avatar-box" aria-label="Аватар профиля">
+          <div class="g-profile-avatar-preview" id="gProfileAvatarPreview">С</div>
+          <div class="g-profile-avatar-controls">
+            <b>Аватар профиля</b>
+            <label class="g-avatar-upload-label" for="gProfileAvatarFile">▣ Загрузить своё фото</label>
+            <input type="file" id="gProfileAvatarFile" accept="image/*" hidden />
+            <button type="button" class="g-avatar-reset" id="gProfileAvatarReset">Сбросить на букву имени</button>
+            <small>Или выберите из предложенных:</small>
+            <div class="g-avatar-presets" id="gAvatarPresets">
+              <button type="button" data-avatar="🎓" aria-label="Аватар выпускной шапочки">🎓</button>
+              <button type="button" data-avatar="💻" aria-label="Аватар ноутбука">💻</button>
+              <button type="button" data-avatar="🎨" aria-label="Аватар палитры">🎨</button>
+              <button type="button" data-avatar="🏆" aria-label="Аватар кубка">🏆</button>
+              <button type="button" data-avatar="⭐" aria-label="Аватар звезды">⭐</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="g-locked-info">
+          <div class="g-locked-row">
+            <span>Курс и группа:</span>
+            <strong id="gEditLockedCourseGroup">—</strong>
+          </div>
+          <div class="g-locked-row">
+            <span>Студенческий билет:</span>
+            <span class="g-locked-badge" id="gEditLockedCardStatus">Подтверждён</span>
+          </div>
+        </div>
+
+        <div class="g-field">
+          <label for="gEditEmail">Электронная почта</label>
+          <input type="email" id="gEditEmail" placeholder="Почта не указана" autocomplete="email" />
+          <button type="button" class="g-contact-edit-btn" id="gEditEmailBtn" data-focus-field="gEditEmail">✎ Изменить почту</button>
+        </div>
+
+        <div class="g-field">
+          <label for="gEditPhone">Номер телефона</label>
+          <input type="tel" id="gEditPhone" placeholder="Номер телефона не указан" autocomplete="tel" />
+          <button type="button" class="g-contact-edit-btn" id="gEditPhoneBtn" data-focus-field="gEditPhone">+ Добавить номер телефона</button>
+        </div>
+
+        <div class="g-field">
+          <label for="gEditPassword">Новый пароль (оставьте пустым, если не меняете)</label>
+          <input type="password" id="gEditPassword" placeholder="••••••••" autocomplete="new-password" />
+          <button type="button" class="g-contact-edit-btn" id="gEditPasswordBtn" data-focus-field="gEditPassword">✎ Изменить пароль</button>
+        </div>
+
+        <div class="g-field-error" id="gEditErr" hidden></div>
+
+        <div class="g-auth-footer">
+          <button type="button" class="g-text-btn g-danger-text" id="gModalLogoutBtn">Выйти</button>
+          <button type="submit" class="g-primary-btn">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: РАСПИСАНИЕ ЗАНЯТИЙ -->
+  <div class="modal" id="scheduleModal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box modal-wide" style="max-width: 1240px;">
+      <button class="modal-close" type="button" data-close>×</button>
+
+      <div class="schedule-modal-top" style="margin-bottom: 14px;">
+        <div>
+          <span class="overline">УЧЕБНЫЙ ПРОЦЕСС · 2026/2027 · ПН–СБ</span>
+          <h2 style="margin:0; font-size: 22px; font-weight: 800;">Расписание занятий</h2>
+        </div>
+      </div>
+
+      <div class="schedule-toolbar-row chpk-schedule-toolbar-aligned" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 14px; margin: 0 0 18px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 14px; box-shadow: var(--shadow-sm);">
+        <div class="schedule-controls" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; flex: 1 1 auto; min-width: 0;">
+          <label style="display: inline-flex; flex-direction: row; align-items: center; gap: 7px; color: var(--text-muted); margin: 0; white-space: nowrap;">Курс
+            <select id="scheduleCourseSelect" style="font-weight: 700; color: var(--text-primary); background: var(--bg-surface);">
+              <option value="all">Все курсы</option>
+              <option value="1">1 курс</option>
+              <option value="2" selected>2 курс</option>
+              <option value="3">3 курс</option>
+              <option value="4">4 курс</option>
+            </select>
+          </label>
+          <label style="display: inline-flex; flex-direction: row; align-items: center; gap: 7px; color: var(--text-muted); margin: 0; white-space: nowrap;">Группа
+            <select id="scheduleGroupSelect" style="font-weight: 700; color: var(--text-primary); background: var(--bg-surface);"></select>
+          </label>
+          <label style="display: inline-flex; flex-direction: row; align-items: center; gap: 7px; color: var(--text-muted); margin: 0; white-space: nowrap;">Неделя
+            <select id="scheduleWeekSelect" style="font-weight: 700; color: var(--text-primary); background: var(--bg-surface);">
+              <option value="1" selected>1 неделя</option>
+              <option value="2">2 неделя</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="button" class="primary-button" id="modalOpenReplacementsBtn" style="margin-left: auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;">
+          <span>Замены</span>
+          <span id="modalReplacementsBadge" style="background: rgba(255,255,255,0.24); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;">0</span>
+        </button>
+      </div>
+
+      <div class="schedule-modal-body chpk-schedule-layout" style="max-height: 70vh;">
+        <div class="week-schedule-grid" id="weekScheduleGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: КАЛЬКУЛЯТОР СТИПЕНДИИ -->
+  <div class="modal" id="stipendModal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box modal-wide" style="max-width: 1180px;">
+      <button class="modal-close" type="button" data-close>×</button>
+
+      <div class="schedule-modal-top" style="margin-bottom: 14px;">
+        <div>
+          <span class="overline">МАТЕРИАЛЬНАЯ ПОДДЕРЖКА · ЧПК ИМ. Н.В. НИКОЛЬСКОГО</span>
+          <h2 style="margin:0; font-size: 22px; font-weight: 800;">Калькулятор стипендии</h2>
+        </div>
+      </div>
+
+      <div class="schedule-toolbar-row" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 14px; margin: 0 0 18px; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm);">
+        <div class="schedule-controls" style="align-items: center; gap: 14px;">
+          <label style="flex-direction: row; align-items: center; gap: 7px; color: var(--text-muted);">Основа
+            <select id="stipendFundingSelect" style="font-weight: 700; color: var(--text-primary); background: var(--bg-surface);">
+              <option value="budget" selected>Бюджет (очная)</option>
+              <option value="commercial">Внебюджет / коммерция</option>
+            </select>
+          </label>
+          <label style="flex-direction: row; align-items: center; gap: 7px; color: var(--text-muted);">Курс
+            <select id="stipendCourseSelect" style="font-weight: 700; color: var(--text-primary); background: var(--bg-surface);">
+              <option value="1" selected>1 курс</option>
+              <option value="2">2 курс</option>
+              <option value="3">3 курс</option>
+              <option value="4">4 курс</option>
+            </select>
+          </label>
+          <label style="flex-direction: row; align-items: center; gap: 7px; color: var(--text-muted);">Успеваемость
+            <select id="stipendGradeSelect" style="font-weight: 700; color: var(--text-primary); background: var(--bg-surface);">
+              <option value="good_only">Только «хорошо»</option>
+              <option value="good_excel" selected>«Хорошо» и «отлично»</option>
+              <option value="excel_only">Только «отлично»</option>
+              <option value="none">Без академической</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="button" class="primary-button" id="stipendResetRatesBtn" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;">
+          <span>Сброс ставок</span>
+        </button>
+      </div>
+
+      <div class="schedule-modal-body" style="max-height: 68vh;">
+        <div class="stipend-grid-layout">
+          <div class="stipend-panel-card">
+            <div class="stipend-panel-head">
+              <b>Надбавки и ставки (₽ / мес.)</b>
+              <small style="color: var(--text-muted);">Можно поправить под актуальный приказ</small>
+            </div>
+
+            <div class="stipend-checks-list">
+              <label class="stipend-check-row">
+                <input type="checkbox" id="stipendSocialCheck" />
+                <span>Государственная социальная стипендия</span>
+                <input type="number" id="stipendSocialRate" class="stipend-rate-input" min="0" step="50" value="1200" />
+              </label>
+
+              <label class="stipend-check-row">
+                <input type="checkbox" id="stipendHeadCheck" />
+                <span>Надбавка старосте учебной группы</span>
+                <input type="number" id="stipendHeadRate" class="stipend-rate-input" min="0" step="50" value="500" />
+              </label>
+
+              <label class="stipend-check-row">
+                <input type="checkbox" id="stipendActiveCheck" />
+                <span>Активист / спорт / волонтёрство / наука</span>
+                <input type="number" id="stipendActiveRate" class="stipend-rate-input" min="0" step="50" value="800" />
+              </label>
+
+              <label class="stipend-check-row">
+                <input type="checkbox" id="stipendGovernorCheck" />
+                <span>Специальная стипендия / грант (региональный)</span>
+                <input type="number" id="stipendGovernorRate" class="stipend-rate-input" min="0" step="100" value="2500" />
+              </label>
+            </div>
+
+            <div class="stipend-base-row">
+              <label>Базовая ставка (₽/мес.)
+                <input type="number" id="stipendBaseRate" class="stipend-rate-input wide" min="0" step="50" value="850" />
+              </label>
+              <label>Месяцев в семестре
+                <input type="number" id="stipendMonthsCount" class="stipend-rate-input wide" min="1" max="12" step="1" value="6" />
+              </label>
+            </div>
+          </div>
+
+          <div class="stipend-panel-card stipend-summary-card">
+            <span class="overline">ПРЕДВАРИТЕЛЬНЫЙ РАСЧЁТ</span>
+            <div class="stipend-total-monthly" id="stipendTotalMonthly">0 ₽ / мес.</div>
+            <div class="stipend-total-semester" id="stipendTotalSemester">За семестр: 0 ₽</div>
+
+            <div class="stipend-breakdown" id="stipendBreakdownList"></div>
+
+            <div class="stipend-info-box">
+              <b>Справка по материалам chpk.rchuv.ru:</b>
+              <p>В публикациях колледжа отмечена поддержка обучающихся в виде стипендий и грантов (в том числе специальные стипендии Главы Чувашской Республики за творческую и общественную активность). Точные размеры выплат зависят от действующих локальных актов и приказов — расчёт в калькуляторе предварительный и настраивается вручную.</p>
+              <a class="read-link" href="https://chpk.rchuv.ru/about/stipendii-i-inie-vidi-materialjnoj-podderzhki" target="_blank" rel="noopener">Раздел на сайте ЧПК ↗</a>
+            </div>
+
+            <div class="board-form-actions" style="margin-top: 14px;">
+              <button type="button" class="primary-button" id="stipendCopySummaryBtn">Скопировать расчёт</button>
+              <button type="button" class="secondary-button" id="stipendToNoteBtn">Сохранить в заметки</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ЗАМЕНЫ В РАСПИСАНИИ -->
+  <div class="modal" id="replacementsModal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close>×</button>
+      <span class="overline">ОПЕРАТИВНЫЕ ИЗМЕНЕНИЯ</span>
+      <h2>Замены в расписании</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin: 4px 0 12px;">Актуальные замены по Корпусу № 1 (Декабристов, 17) и Корпусу № 2 (Урукова, 8).</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="replCampusFilterBar">
+        <button type="button" class="chip-btn active" data-rep-campus="all">Все корпуса</button>
+        <button type="button" class="chip-btn" data-rep-campus="Корпус № 1">Корпус № 1</button>
+        <button type="button" class="chip-btn" data-rep-campus="Корпус № 2">Корпус № 2</button>
+      </div>
+      <div class="replacement-list" id="modalReplacementsList"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДРОБНОСТИ МЕРОПРИЯТИЯ -->
+  <div class="modal" id="eventDetailModal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close>×</button>
+      <span class="overline" id="evModalOrg">ОРГАНИЗАТОР</span>
+      <h2 id="evModalTitle">Название мероприятия</h2>
+      <p id="evModalMeta" style="font-size: 13px; font-weight: 700; color: var(--accent-primary); margin: 6px 0 12px;"></p>
+      <p id="evModalDesc" style="font-size: 14px; color: var(--text-secondary); line-height: 1.55;"></p>
+      <div style="display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap;" id="evModalActions"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: УВЕДОМЛЕНИЯ -->
+  <div class="modal" id="notificationsModal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close>×</button>
+      <span class="overline">ЦЕНТР ОПОВЕЩЕНИЙ</span>
+      <h2>Уведомления портала</h2>
+      <div class="notifications-strip" id="notificationsModalList" style="margin-top: 14px;"></div>
+      <button type="button" class="secondary-button" id="clearNotificationsBtn" style="margin-top: 12px;">Отметить все как прочитанные</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ВИТРИНА СОБЫТИЙ / ГАЛЕРЕЯ КОЛЛЕДЖА -->
+  <div class="sc-backdrop" id="galleryModal" role="dialog" aria-modal="true" aria-labelledby="galleryModalTitle" hidden>
+    <div class="sc-modal">
+      <div class="sc-head">
+        <div>
+          <span class="sc-overline">ОФИЦИАЛЬНЫЕ МАТЕРИАЛЫ · CHPK.RCHUV.RU</span>
+          <h2 id="galleryModalTitle">Галерея колледжа · Витрина событий</h2>
+          <small>ГАПОУ ЧР «ЧПК им. Н.В. Никольского» · Чебоксары · ОСП г. Канаш</small>
+        </div>
+        <button type="button" class="sc-close-btn" id="closeGalleryShowcaseBtn" aria-label="Закрыть окно галереи">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sc-toolbar">
+        <div class="sc-tab-group" role="tablist" aria-label="Режим отображения">
+          <button type="button" class="sc-tab-btn active" data-sc-tab="albums">Подборки</button>
+          <button type="button" class="sc-tab-btn" data-sc-tab="feed">Лента событий</button>
+        </div>
+
+        <div class="sc-filter-panel" aria-label="Фильтр событий">
+          <span class="sc-filter-label">Фильтр:</span>
+          <div class="sc-pill-group" id="scQuickFilterPills">
+            <button type="button" class="sc-pill-btn active" data-sc-filter="all">Все</button>
+            <button type="button" class="sc-pill-btn" data-sc-filter="events">События и конкурсы</button>
+            <button type="button" class="sc-pill-btn" data-sc-filter="projects">Проекты и IT-куб</button>
+            <button type="button" class="sc-pill-btn" data-sc-filter="admissions">Приём и курсы</button>
+          </div>
+          <select id="scCampusFilterSelect" class="sc-select" aria-label="Площадка или отделение">
+            <option value="all">Все площадки</option>
+            <option value="cheboksary">г. Чебоксары · Корпуса</option>
+            <option value="kanash">ОСП г. Канаш · IT-куб</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sc-body" id="scShowcaseBody"></div>
+    </div>
+  </div>
+
+  <!-- ПРОСМОТРЩИК ФОТО ПОЧТИ НА ВСЮ СТРАНИЦУ -->
+  <div class="sc-lightbox" id="scLightbox" role="dialog" aria-modal="true" aria-labelledby="scLbTitle">
+    <div class="sc-lightbox-card">
+      <div class="sc-lb-media">
+        <button type="button" class="sc-lb-arrow prev" id="scLbPrev" aria-label="Предыдущий кадр">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <img id="scLbImg" src="" alt="" />
+        <button type="button" class="sc-lb-arrow next" id="scLbNext" aria-label="Следующий кадр">
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+      </div>
+      <div class="sc-lb-body">
+        <div class="sc-lb-header-block">
+          <div class="sc-lb-top">
+            <span id="scLbNum">1 / 1</span>
+            <button type="button" class="sc-close-btn" id="scLbClose" aria-label="Закрыть просмотр">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <span class="sc-overline" style="margin-bottom:0;">МАТЕРИАЛ ЧПК</span>
+          <h3 class="sc-lb-title" id="scLbTitle"></h3>
+          <div class="sc-lb-meta" id="scLbMeta"></div>
+          <p class="sc-lb-desc" id="scLbDesc"></p>
+        </div>
+
+        <div class="vk-like-bar" aria-label="Оценка и комментарии">
+          <div class="vk-like-group">
+            <button type="button" class="vk-action-pill" id="vkLbLikeBtn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20.5l-1.45-1.32C5.4 14.52 2 11.44 2 7.65 2 4.58 4.42 2.2 7.5 2.2c1.74 0 3.41.81 4.5 2.09C13.09 3.01 14.76 2.2 16.5 2.2 19.58 2.2 22 4.58 22 7.65c0 3.79-3.4 6.87-8.55 11.54L12 20.5z"/>
+              </svg>
+              <span id="vkLbLikeCount">0</span>
+            </button>
+
+            <button type="button" class="vk-action-pill" id="vkLbFocusCommentBtn" title="Оставить комментарий">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              <span id="vkLbCommentCount">0</span>
+            </button>
+          </div>
+
+          <span class="vk-views-counter" id="vkLbViewsCount" title="Просмотры">👁 0</span>
+        </div>
+
+        <div class="vk-comments-section">
+          <div class="vk-comments-head">
+            <span>Комментарии</span>
+            <span id="vkCommentsTotalLabel">0</span>
+          </div>
+          <div class="vk-comments-list" id="vkCommentsList"></div>
+        </div>
+
+        <form class="vk-comment-compose" id="vkCommentForm" autocomplete="off">
+          <span class="vk-compose-avatar" id="vkComposeAvatar">С</span>
+          <input type="text" class="vk-comment-input" id="vkCommentInput" placeholder="Написать комментарий..." maxlength="400" aria-label="Написать комментарий" />
+          <button type="submit" class="vk-comment-send-btn" id="vkCommentSubmitBtn" aria-label="Отправить комментарий">➤</button>
+        </form>
+
+        <div class="sc-lb-footer">
+          <a class="sc-lb-link" id="scLbUrl" href="https://chpk.rchuv.ru/" target="_blank" rel="noopener noreferrer">Открыть на chpk.rchuv.ru ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ОБРАТНАЯ СВЯЗЬ -->
+  <div class="modal" id="feedbackModal" hidden aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close>×</button>
+      <span class="overline">ОБРАТНАЯ СВЯЗЬ</span>
+      <h2>Написать в студсовет или администрацию</h2>
+      <div class="modal-form-stack">
+        <label>Кому адресовано
+          <select id="fbTarget">
+            <option value="Студсовет ЧПК">Студсовет ЧПК</option>
+            <option value="Медиацентр «НА СВЯЗИ ЧПК»">Медиацентр «НА СВЯЗИ ЧПК»</option>
+            <option value="Учебная часть (Корпус № 1 · Декабристов, 17)">Учебная часть (Корпус № 1 · Декабристов, 17)</option>
+            <option value="Учебная часть (Корпус № 2 · Урукова, 8)">Учебная часть (Корпус № 2 · Урукова, 8)</option>
+          </select>
+        </label>
+        <label>Сообщение
+          <textarea id="fbMessage" rows="4" placeholder="Опишите ваш вопрос или предложение по мероприятиям..."></textarea>
+        </label>
+      </div>
+      <button type="button" class="primary-button" id="sendFeedbackBtn">Отправить обращение</button>
+    </div>
+  </div>
+
+  <script src="schedule-data.js"></script>
+  <script src="script.js"></script>
+<script src="chpk-mobile.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const GALLERY_ITEMS = [
+        {
+          id: "gosuslugi-moya-shkola",
+          title: "Переход на платформу «Госуслуги Моя школа»",
+          date: "01.09.2026",
+          topic: "projects",
+          campus: "cheboksary",
+          categoryLabel: "ЦИФРОВЫЕ СЕРВИСЫ",
+          placeLabel: "ГАПОУ ЧР «ЧПК им. Н.В. Никольского» · chpk.rchuv.ru",
+          desc: "С 1 сентября 2026 года образовательные организации Чувашской Республики переходят на единую платформу «Госуслуги Моя школа» для учебного процесса и взаимодействия.",
+          url: "https://chpk.rchuv.ru/news/2026/08/14/s-1-sentyabrya-2026-goda-chpk-perehodit-na-platfor",
+          imageUrl: "http://fs02.rchuv.ru/rchuv25/chpk/news/2026/08/14/ddfa0d85-d846-438d-8b24-61dc84505378/1080h1080%E2%80%94-qr-2-w-%E2%80%94-kopiya.png",
+          c1: "#14213d",
+          c2: "#1d4ed8",
+          badge: "ГЛАВНОЕ · 2026/2027"
+        },
+        {
+          id: "priemnaya-kampaniya-2026",
+          title: "Приёмная кампания в ЧПК им. Н.В. Никольского",
+          date: "01.07.2026",
+          topic: "admissions",
+          campus: "cheboksary",
+          categoryLabel: "АБИТУРИЕНТУ · 2026",
+          placeLabel: "Приёмная комиссия ЧПК · г. Чебоксары",
+          desc: "Информация о приёме на обучение на 2026–2027 учебный год, перечне специальностей и профессий, а также документах приёмной комиссии на официальном сайте колледжа.",
+          url: "http://fs02.rchuv.ru/rchuv25/chpk/news/2026/07/01/d0a56706-9673-42ef-b395-f895da7cfb0a/1000159798.jpg",
+          imageUrl: "https://fs02.rchuv.ru/rchuv25/chpk/news/2026/07/01/d0a56706-9673-42ef-b395-f895da7cfb0a/1000159798.jpg",
+          c1: "#143668",
+          c2: "#2563eb",
+          badge: "ПРИЁМ-2026"
+        },
+        {
+          id: "luchshaya-ciklovaya-2026",
+          title: "Смотр-конкурс «Лучшая цикловая комиссия – 2026»",
+          date: "04.06.2026",
+          topic: "events",
+          campus: "cheboksary",
+          categoryLabel: "КОНКУРСЫ И СОБЫТИЯ",
+          placeLabel: "ГАПОУ ЧР «ЧПК» · Год единства и дружбы народов",
+          desc: "Конкурс приурочен к Году единства народов России и Году дружбы народов, объединяя методические и воспитательные инициативы преподавателей и студентов.",
+          url: "https://chpk.rchuv.ru/news/2026/06/04/v-chpk-startoval-smotr-konkurs-luchshaya-ciklovaya",
+          imageUrl: "http://fs02.rchuv.ru/rchuv25/chpk/news/2026/06/04/182fe15a-a3c6-4303-adfd-adb55aae1f59/1000151101.jpg",
+          c1: "#0c2346",
+          c2: "#1d4ed8",
+          badge: "КОНКУРС · 2026"
+        },
+        {
+          id: "nikolskie-chteniya-2026",
+          title: "Всероссийская конференция «Никольские чтения – 2026»",
+          date: "19.05.2026",
+          topic: "events",
+          campus: "cheboksary",
+          categoryLabel: "НАУКА И ПРАКТИКА",
+          placeLabel: "ЧПК им. Н.В. Никольского · г. Чебоксары",
+          desc: "Всероссийская научно-практическая конференция, посвящённая педагогическому наследию и современным образовательным практикам.",
+          url: "http://fs02.rchuv.ru/rchuv25/chpk/news/2026/04/21/c4f1bfd2-f52b-4143-b732-a1e193dd87ab/1000138602.jpg",
+          imageUrl: "https://fs02.rchuv.ru/rchuv25/chpk/news/2026/04/21/c4f1bfd2-f52b-4143-b732-a1e193dd87ab/1000138602.jpg",
+          c1: "#14213d",
+          c2: "#2563eb",
+          badge: "КОНФЕРЕНЦИЯ"
+        },
+        {
+          id: "studencheskaya-vesna-2026",
+          title: "Фестиваль «Студенческая весна – 2026» в колледже",
+          date: "14.03.2026",
+          topic: "events",
+          campus: "kanash",
+          categoryLabel: "ТВОРЧЕСТВО И МОЛОДЁЖЬ",
+          placeLabel: "ЧПК им. Н.В. Никольского · Отборочный этап",
+          desc: "Отборочный этап творческого студенческого фестиваля с выступлениями команд, вокальными, танцевальными и театральными номерами.",
+          url: "http://fs02.rchuv.ru/rchuv26/chpk/news/2026/12/11/4517f840-3ac8-493a-81c2-20af3467cf12/1000193261.jpg",
+          imageUrl: "https://fs02.rchuv.ru/rchuv26/chpk/news/2026/12/11/4517f840-3ac8-493a-81c2-20af3467cf12/1000193261.jpg",
+          c1: "#143668",
+          c2: "#1d4ed8",
+          badge: "ФЕСТИВАЛЬ"
+        },
+        {
+          id: "svedeniya-i-razdely",
+          title: "Официальные разделы и сведения об организации",
+          date: "2026",
+          topic: "admissions",
+          campus: "kanash",
+          categoryLabel: "СПРАВОЧНЫЙ РАЗДЕЛ",
+          placeLabel: "chpk.rchuv.ru · Главная и разделы колледжа",
+          desc: "Переход к официальным разделам сайта ЧПК им. Н.В. Никольского: новости, мероприятия, сведения об образовательной организации и актуальные объявления.",
+          url: "https://chpk.rchuv.ru/",
+          imageUrl: "https://fs02.rchuv.ru/rchuv26/chpk/news/2026/12/14/a96fe76c-45ba-4971-a743-a4814f36ced5/1000194035_ywiku2ff.png",
+          c1: "#0c2346",
+          c2: "#3b82f6",
+          badge: "CHPK.RCHUV.RU"
+        }
+      ];
+
+      const VK_SOCIAL_STORAGE_KEY = "chpk_gallery_vk_social_v1";
+
+      const INITIAL_VK_SOCIAL = {
+        "gosuslugi-moya-shkola": {
+          likes: 48,
+          likedByMe: true,
+          views: 312,
+          comments: [
+            {
+              id: "c-gs-1",
+              author: "Алина Васильева",
+              group: "ИСП-21",
+              avatar: "А",
+              color: "#2688eb",
+              text: "Очень удобно, что расписание и оценки теперь в одном месте 👍",
+              time: "сегодня в 11:14",
+              likes: 7,
+              liked: false
+            },
+            {
+              id: "c-gs-2",
+              author: "Максим Орлов",
+              group: "ПД-22",
+              avatar: "М",
+              color: "#1d4ed8",
+              text: "Проверил вход через Госуслуги — всё открылось без проблем.",
+              time: "сегодня в 12:05",
+              likes: 3,
+              liked: false
+            }
+          ]
+        },
+        "priemnaya-kampaniya-2026": {
+          likes: 64,
+          likedByMe: false,
+          views: 428,
+          comments: [
+            {
+              id: "c-pk-1",
+              author: "Екатерина Семёнова",
+              group: "Д-31",
+              avatar: "Е",
+              color: "#0284c7",
+              text: "Лучший колледж! Абитуриентам точно стоит прийти на день открытых дверей 💙",
+              time: "вчера в 17:40",
+              likes: 11,
+              liked: true
+            }
+          ]
+        },
+        "luchshaya-ciklovaya-2026": {
+          likes: 39,
+          likedByMe: false,
+          views: 215,
+          comments: [
+            {
+              id: "c-lc-1",
+              author: "Дмитрий Иванов",
+              group: "ИСП-21",
+              avatar: "Д",
+              color: "#2563eb",
+              text: "Крутые проекты у цикловых комиссий, было интересно посмотреть итоги.",
+              time: "вчера в 14:22",
+              likes: 4,
+              liked: false
+            }
+          ]
+        },
+        "nikolskie-chteniya-2026": {
+          likes: 53,
+          likedByMe: true,
+          views: 289,
+          comments: [
+            {
+              id: "c-nc-1",
+              author: "София Николаева",
+              group: "ПД-22",
+              avatar: "С",
+              color: "#1e40af",
+              text: "Никольские чтения всегда проходят на высоком уровне, много полезных идей для практики!",
+              time: "2 дня назад",
+              likes: 9,
+              liked: false
+            },
+            {
+              id: "c-nc-2",
+              author: "Артём Петров",
+              group: "ФК-21",
+              avatar: "А",
+              color: "#2688eb",
+              text: "Выступал с докладом — атмосфера супер 🔥",
+              time: "2 дня назад",
+              likes: 5,
+              liked: false
+            }
+          ]
+        },
+        "studencheskaya-vesna-2026": {
+          likes: 87,
+          likedByMe: true,
+          views: 560,
+          comments: [
+            {
+              id: "c-sv-1",
+              author: "Ксения Фёдорова",
+              group: "Т-21",
+              avatar: "К",
+              color: "#2688eb",
+              text: "Танцевальные номера в этом году просто огонь! Ждём следующий фестиваль ❤️",
+              time: "3 дня назад",
+              likes: 15,
+              liked: true
+            }
+          ]
+        },
+        "svedeniya-i-razdely": {
+          likes: 21,
+          likedByMe: false,
+          views: 144,
+          comments: []
+        }
+      };
+
+      function loadVkSocialState() {
+        try {
+          const raw = window.localStorage.getItem(VK_SOCIAL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              const merged = {};
+              GALLERY_ITEMS.forEach((it) => {
+                const base = INITIAL_VK_SOCIAL[it.id] || { likes: 12, likedByMe: false, views: 90, comments: [] };
+                const saved = parsed[it.id];
+                merged[it.id] = {
+                  likes: typeof saved?.likes === "number" ? saved.likes : base.likes,
+                  likedByMe: typeof saved?.likedByMe === "boolean" ? saved.likedByMe : base.likedByMe,
+                  views: typeof saved?.views === "number" ? saved.views : base.views,
+                  comments: Array.isArray(saved?.comments) ? saved.comments : base.comments.slice()
+                };
+              });
+              return merged;
+            }
+          }
+        } catch (_) {}
+        return JSON.parse(JSON.stringify(INITIAL_VK_SOCIAL));
+      }
+
+      const vkSocialData = loadVkSocialState();
+
+      function saveVkSocialState() {
+        try {
+          window.localStorage.setItem(VK_SOCIAL_STORAGE_KEY, JSON.stringify(vkSocialData));
+        } catch (_) {}
+      }
+
+      function ensureSocialEntry(id) {
+        if (!vkSocialData[id]) {
+          vkSocialData[id] = { likes: 10, likedByMe: false, views: 85, comments: [] };
+        }
+        return vkSocialData[id];
+      }
+
+      function getCurrentPortalUser() {
+        try {
+          const uRaw = window.localStorage.getItem("chpk_portal_user_v4") || window.localStorage.getItem("chpk_user_v1");
+          if (uRaw) {
+            const u = JSON.parse(uRaw);
+            if (u && (u.name || u.email)) {
+              return {
+                name: u.name || "Студент ЧПК",
+                group: u.group || "",
+                avatar: u.avatar || ""
+              };
+            }
+          }
+        } catch (_) {}
+        return { name: "Студент ЧПК", group: "", avatar: "" };
+      }
+
+      function renderComposerAvatar() {
+        const box = document.getElementById("vkComposeAvatar");
+        if (!box) return;
+        const u = getCurrentPortalUser();
+        if (u.avatar && /^data:image\//i.test(u.avatar)) {
+          box.innerHTML = `<img src="${esc(u.avatar)}" alt="${esc(u.name)}" />`;
+        } else if (u.avatar) {
+          box.textContent = u.avatar;
+        } else {
+          box.textContent = (u.name || "С").trim().charAt(0).toUpperCase() || "С";
+        }
+      }
+
+      function renderLightboxSocial(item) {
+        if (!item) return;
+        const entry = ensureSocialEntry(item.id);
+        renderComposerAvatar();
+
+        const likeBtn = document.getElementById("vkLbLikeBtn");
+        const likeCountEl = document.getElementById("vkLbLikeCount");
+        const commentCountEl = document.getElementById("vkLbCommentCount");
+        const viewsEl = document.getElementById("vkLbViewsCount");
+        const commentsTotalEl = document.getElementById("vkCommentsTotalLabel");
+        const commentsListEl = document.getElementById("vkCommentsList");
+
+        if (likeBtn) {
+          likeBtn.classList.toggle("is-liked", Boolean(entry.likedByMe));
+          likeBtn.setAttribute("aria-pressed", String(Boolean(entry.likedByMe)));
+        }
+        if (likeCountEl) likeCountEl.textContent = String(entry.likes);
+        if (commentCountEl) commentCountEl.textContent = String(entry.comments.length);
+        if (viewsEl) viewsEl.textContent = `👁 ${entry.views}`;
+        if (commentsTotalEl) commentsTotalEl.textContent = String(entry.comments.length);
+
+        if (!commentsListEl) return;
+        if (!entry.comments.length) {
+          commentsListEl.innerHTML = `<div class="vk-comments-empty">Комментариев пока нет. Будьте первым!</div>`;
+          return;
+        }
+
+        commentsListEl.innerHTML = entry.comments
+          .map((c) => {
+            const avatarInner =
+              c.avatar && /^data:image\//i.test(c.avatar)
+                ? `<img src="${esc(c.avatar)}" alt="${esc(c.author)}" />`
+                : esc(c.avatar || (c.author || "С").charAt(0).toUpperCase());
+            const bgStyle = c.color ? `style="background:${esc(c.color)}"` : "";
+            return `
+              <div class="vk-comment-item" data-comment-id="${esc(c.id)}">
+                <div class="vk-comment-avatar" ${bgStyle}>${avatarInner}</div>
+                <div class="vk-comment-main">
+                  <div class="vk-comment-author-row">
+                    <span class="vk-comment-author">${esc(c.author)}</span>
+                    ${c.group ? `<span class="vk-comment-group">· ${esc(c.group)}</span>` : ""}
+                  </div>
+                  <div class="vk-comment-text">${esc(c.text)}</div>
+                  <div class="vk-comment-footer">
+                    <span>${esc(c.time || "только что")}</span>
+                    <button type="button" class="vk-comment-like-btn ${c.liked ? "is-liked" : ""}" data-c-like="${esc(c.id)}" aria-label="Нравится комментарий">
+                      <span>♥</span>
+                      <span>${Number(c.likes || 0)}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        commentsListEl.querySelectorAll("[data-c-like]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cid = btn.getAttribute("data-c-like");
+            const targetComment = entry.comments.find((x) => x.id === cid);
+            if (!targetComment) return;
+            targetComment.liked = !targetComment.liked;
+            targetComment.likes = Math.max(0, Number(targetComment.likes || 0) + (targetComment.liked ? 1 : -1));
+            saveVkSocialState();
+            renderLightboxSocial(item);
+          });
+        });
+      }
+
+      function buildCardSocialFooterHtml(item) {
+        const entry = ensureSocialEntry(item.id);
+        const likedCls = entry.likedByMe ? "is-liked" : "";
+        return `
+          <div class="vk-card-stats">
+            <span class="vk-stat-chip ${likedCls}">♥ ${entry.likes}</span>
+            <span class="vk-stat-chip">💬 ${entry.comments.length}</span>
+          </div>
+        `;
+      }
+
+      const scState = {
+        tab: "albums",
+        filter: "all",
+        campus: "all",
+        visibleIds: [],
+        lbIndex: 0
+      };
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildPosterSvg(item) {
+        const words = esc(item.title).split(/\s+/);
+        const lines = [];
+        let current = "";
+        for (const word of words) {
+          const next = current ? `${current} ${word}` : word;
+          if (next.length > 25 && current) {
+            lines.push(current);
+            current = word;
+          } else {
+            current = next;
+          }
+        }
+        if (current) lines.push(current);
+
+        const tspans = lines
+          .slice(0, 3)
+          .map((line, idx) => `<tspan x="44" dy="${idx === 0 ? 0 : 34}">${line}</tspan>`)
+          .join("");
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+          <defs>
+            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${item.c1}"/>
+              <stop offset="100%" stop-color="${item.c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="480" fill="url(#bgGrad)"/>
+          <rect x="44" y="40" width="188" height="28" rx="14" fill="#ffffff" fill-opacity="0.16"/>
+          <text x="138" y="59" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="800" text-anchor="middle">${esc(item.badge)}</text>
+          <text x="44" y="146" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="800">${tspans}</text>
+          <line x1="44" y1="392" x2="756" y2="392" stroke="#ffffff" stroke-opacity="0.22"/>
+          <text x="44" y="428" fill="#e6f0ff" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600">${esc(item.placeLabel)}</text>
+          <text x="756" y="428" fill="#93c5fd" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" text-anchor="end">${esc(item.date)}</text>
+        </svg>`;
+
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+      }
+
+      function getPosterSrc(item) {
+        return item.imageUrl && item.imageUrl.trim() ? item.imageUrl.trim() : buildPosterSvg(item);
+      }
+
+      function getFilteredItems() {
+        return GALLERY_ITEMS.filter((item) => {
+          if (scState.filter !== "all" && item.topic !== scState.filter) return false;
+          if (scState.campus !== "all" && item.campus !== scState.campus) return false;
+          return true;
+        });
+      }
+
+      function paintLightbox() {
+        const item = GALLERY_ITEMS.find((x) => x.id === scState.visibleIds[scState.lbIndex]);
+        if (!item) return;
+        const entry = ensureSocialEntry(item.id);
+        entry.views = Number(entry.views || 0) + 1;
+        saveVkSocialState();
+
+        document.getElementById("scLbImg").src = getPosterSrc(item);
+        document.getElementById("scLbNum").textContent = `${scState.lbIndex + 1} / ${scState.visibleIds.length}`;
+        document.getElementById("scLbTitle").textContent = item.title;
+        document.getElementById("scLbMeta").textContent = `${item.date} · ${item.placeLabel}`;
+        document.getElementById("scLbDesc").textContent = item.desc;
+        document.getElementById("scLbUrl").href = item.url;
+        renderLightboxSocial(item);
+      }
+
+      function openLightbox(id) {
+        const idx = scState.visibleIds.indexOf(id);
+        scState.lbIndex = idx >= 0 ? idx : 0;
+        paintLightbox();
+        document.getElementById("scLightbox")?.classList.add("open");
+      }
+
+      function closeLightbox() {
+        document.getElementById("scLightbox")?.classList.remove("open");
+      }
+
+      function stepLightbox(delta) {
+        if (!scState.visibleIds.length) return;
+        scState.lbIndex = (scState.lbIndex + delta + scState.visibleIds.length) % scState.visibleIds.length;
+        paintLightbox();
+      }
+
+      function renderGalleryShowcase() {
+        const list = getFilteredItems();
+        scState.visibleIds = list.map((x) => x.id);
+        const body = document.getElementById("scShowcaseBody");
+        if (!body) return;
+        body.innerHTML = "";
+
+        if (!list.length) {
+          body.innerHTML = `<div style="padding:36px 16px;text-align:center;color:var(--text-muted);font-size:14px;">По выбранным параметрам фильтра материалов пока нет.</div>`;
+          return;
+        }
+
+        const hero = list[0];
+        const spotlight = document.createElement("div");
+        spotlight.className = "sc-spotlight";
+        spotlight.innerHTML = `
+          <div class="sc-spotlight-img" data-open-id="${esc(hero.id)}">
+            <img src="${esc(getPosterSrc(hero))}" alt="${esc(hero.title)}" />
+          </div>
+          <div>
+            <span class="sc-spotlight-badge">${esc(hero.badge)}</span>
+            <h3>${esc(hero.title)}</h3>
+            <p>${esc(hero.desc)}</p>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;font-weight:600;">${esc(hero.date)} · ${esc(hero.placeLabel)}</div>
+            <button type="button" class="sc-primary-btn" data-open-id="${esc(hero.id)}">Открыть в просмотрщике</button>
+          </div>
+        `;
+        spotlight.querySelectorAll("[data-open-id]").forEach((el) => {
+          el.addEventListener("click", () => openLightbox(hero.id));
+        });
+        body.appendChild(spotlight);
+
+        if (scState.tab === "albums") {
+          const grid = document.createElement("div");
+          grid.className = "sc-albums-grid";
+          list.forEach((item) => {
+            const card = document.createElement("article");
+            card.className = "sc-album-card";
+            card.innerHTML = `
+              <div class="sc-album-cover" data-open-id="${esc(item.id)}">
+                <img src="${esc(getPosterSrc(item))}" alt="${esc(item.title)}" loading="lazy" />
+              </div>
+              <div class="sc-album-info">
+                <div class="sc-album-top">${esc(item.date)} · ${esc(item.categoryLabel)}</div>
+                <h4 class="sc-album-title" data-open-id="${esc(item.id)}">${esc(item.title)}</h4>
+                <p class="sc-album-sub">${esc(item.desc)}</p>
+                ${buildCardSocialFooterHtml(item)}
+              </div>
+            `;
+            card.querySelectorAll("[data-open-id]").forEach((el) => {
+              el.addEventListener("click", () => openLightbox(item.id));
+            });
+            grid.appendChild(card);
+          });
+          body.appendChild(grid);
+        } else {
+          list.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "sc-event-row";
+            row.innerHTML = `
+              <img src="${esc(getPosterSrc(item))}" alt="${esc(item.title)}" data-open-id="${esc(item.id)}" loading="lazy" />
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--accent-primary);">${esc(item.date)} · ${esc(item.placeLabel)}</div>
+                <h4>${esc(item.title)}</h4>
+                <p>${esc(item.desc)}</p>
+                ${buildCardSocialFooterHtml(item)}
+              </div>
+              <button type="button" class="sc-primary-btn" data-open-id="${esc(item.id)}">Смотреть</button>
+            `;
+            row.querySelectorAll("[data-open-id]").forEach((el) => {
+              el.addEventListener("click", () => openLightbox(item.id));
+            });
+            body.appendChild(row);
+          });
+        }
+      }
+
+      function openGallery() {
+        const modal = document.getElementById("galleryModal");
+        if (!modal) return;
+        modal.hidden = false;
+        modal.classList.add("open");
+        renderGalleryShowcase();
+      }
+
+      function closeGallery() {
+        const modal = document.getElementById("galleryModal");
+        if (!modal) return;
+        modal.classList.remove("open");
+        modal.hidden = true;
+      }
+
+      document.getElementById("openGalleryBtn")?.addEventListener("click", openGallery);
+      document.getElementById("toggleDemoThemeBtn")?.addEventListener("click", () => {
+        document.body.classList.toggle("night-mode");
+      });
+      document.getElementById("closeGalleryShowcaseBtn")?.addEventListener("click", closeGallery);
+      document.getElementById("galleryModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "galleryModal") closeGallery();
+      });
+
+      document.querySelectorAll("[data-sc-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          scState.tab = btn.dataset.scTab;
+          document.querySelectorAll("[data-sc-tab]").forEach((x) => x.classList.toggle("active", x === btn));
+          renderGalleryShowcase();
+        });
+      });
+
+      document.querySelectorAll("[data-sc-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          scState.filter = btn.dataset.scFilter;
+          document.querySelectorAll("[data-sc-filter]").forEach((x) => x.classList.toggle("active", x === btn));
+          renderGalleryShowcase();
+        });
+      });
+
+      document.getElementById("scCampusFilterSelect")?.addEventListener("change", (e) => {
+        scState.campus = e.target.value;
+        renderGalleryShowcase();
+      });
+
+      document.getElementById("vkLbLikeBtn")?.addEventListener("click", () => {
+        const item = GALLERY_ITEMS.find((x) => x.id === scState.visibleIds[scState.lbIndex]);
+        if (!item) return;
+        const entry = ensureSocialEntry(item.id);
+        entry.likedByMe = !entry.likedByMe;
+        entry.likes = Math.max(0, Number(entry.likes || 0) + (entry.likedByMe ? 1 : -1));
+        saveVkSocialState();
+        renderLightboxSocial(item);
+        renderGalleryShowcase();
+      });
+
+      document.getElementById("vkLbFocusCommentBtn")?.addEventListener("click", () => {
+        const inp = document.getElementById("vkCommentInput");
+        if (inp) inp.focus();
+      });
+
+      document.getElementById("vkCommentForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const item = GALLERY_ITEMS.find((x) => x.id === scState.visibleIds[scState.lbIndex]);
+        if (!item) return;
+        const inp = document.getElementById("vkCommentInput");
+        const text = (inp ? inp.value : "").trim();
+        if (!text) {
+          if (inp) inp.focus();
+          return;
+        }
+        const u = getCurrentPortalUser();
+        const entry = ensureSocialEntry(item.id);
+        entry.comments.push({
+          id: "c-" + Date.now(),
+          author: u.name || "Студент ЧПК",
+          group: u.group || "",
+          avatar: u.avatar || (u.name || "С").trim().charAt(0).toUpperCase(),
+          color: "#2688eb",
+          text,
+          time: "только что",
+          likes: 0,
+          liked: false
+        });
+        saveVkSocialState();
+        if (inp) inp.value = "";
+        renderLightboxSocial(item);
+        renderGalleryShowcase();
+        const listEl = document.getElementById("vkCommentsList");
+        if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      });
+
+      document.getElementById("scLbClose")?.addEventListener("click", () => {
+        closeLightbox();
+        renderGalleryShowcase();
+      });
+      document.getElementById("scLbPrev")?.addEventListener("click", () => stepLightbox(-1));
+      document.getElementById("scLbNext")?.addEventListener("click", () => stepLightbox(1));
+      document.getElementById("scLightbox")?.addEventListener("click", (e) => {
+        if (e.target.id === "scLightbox") closeLightbox();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const lb = document.getElementById("scLightbox");
+        const modal = document.getElementById("galleryModal");
+        if (lb && lb.classList.contains("open")) {
+          if (e.key === "Escape") closeLightbox();
+          if (e.key === "ArrowLeft") stepLightbox(-1);
+          if (e.key === "ArrowRight") stepLightbox(1);
+        } else if (modal && modal.classList.contains("open")) {
+          if (e.key === "Escape") closeGallery();
+        }
+      });
+    })();
+  </script>
+
+  <style id="replacements-popover-design">
+    #replacementsModal { align-items:flex-start; justify-content:flex-end; padding:82px max(24px, calc((100vw - 1180px) / 2 + 8px)) 18px 18px; }
+    #replacementsModal .modal-backdrop { background:rgba(15,23,42,.08); }
+    #replacementsModal .modal-box { width:min(380px,calc(100vw - 28px)); max-width:380px; max-height:min(78vh,620px); padding:16px; border-radius:18px; box-shadow:0 16px 42px rgba(15,23,42,.18); animation:replacements-pop-in .16s ease-out; }
+    #replacementsModal .overline { display:block; margin:0 42px 5px 0; color:var(--accent-primary); font-size:10px; font-weight:850; letter-spacing:.06em; }
+    #replacementsModal h2 { margin:0 42px 8px 0; font-size:16px; font-weight:850; }
+    #replacementsModal .modal-close { top:14px; right:14px; }
+    #replacementsModal #replCampusFilterBar { gap:6px !important; margin:0 0 10px !important; }
+    #replacementsModal .chip-btn { min-height:30px; padding:6px 12px; border:1px solid var(--border-subtle); border-radius:999px; background:var(--bg-surface); color:var(--text-secondary); font-size:11px; font-weight:700; cursor:pointer; }
+    #replacementsModal .chip-btn.active { color:#fff; background:var(--accent-primary); border-color:var(--accent-primary); }
+    #replacementsModal #modalReplacementsList { gap:8px; }
+    #replacementsModal .replacement-item { padding:10px 12px; border-radius:12px; font-size:12px; line-height:1.4; }
+    #replacementsModal .replacement-item b { margin-bottom:3px; font-size:12px; }
+    @keyframes replacements-pop-in { from { opacity:0; transform:translateY(-6px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @media (max-width:600px) { #replacementsModal { justify-content:center; padding:76px 14px 14px; } #replacementsModal .modal-box { width:min(380px,calc(100vw - 28px)); } }
+  </style>
+
+  <style id="chpk-schedule-three-cols-and-borders">
+    #scheduleModal .chpk-schedule-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      background: var(--bg-muted, #eef2f7);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle, #cbd5e1);
+    }
+
+    body.night-mode #scheduleModal .chpk-schedule-layout {
+      background: rgba(10, 17, 32, 0.72);
+    }
+
+    #scheduleModal #weekScheduleGrid.week-schedule-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 20px !important;
+      align-items: stretch;
+    }
+
+    /* Чёткое визуальное разделение каждой карточки дня */
+    #scheduleModal #weekScheduleGrid.week-schedule-grid > * {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px !important;
+      border: 1.5px solid #b8c7dc !important;
+      border-top: 4px solid var(--accent-primary, #1d4ed8) !important;
+      border-radius: 16px !important;
+      background: var(--bg-surface, #ffffff) !important;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09), 0 0 0 3px rgba(29, 78, 216, 0.05) !important;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    #scheduleModal #weekScheduleGrid.week-schedule-grid > *:hover {
+      border-color: var(--accent-primary, #1d4ed8) !important;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.13) !important;
+      transform: translateY(-2px);
+    }
+
+    /* Чередование оттенка шапки / акцента по дням для мгновенного считывания */
+    #scheduleModal #weekScheduleGrid.week-schedule-grid > *:nth-child(3n + 1) {
+      border-top-color: #1d4ed8 !important;
+    }
+    #scheduleModal #weekScheduleGrid.week-schedule-grid > *:nth-child(3n + 2) {
+      border-top-color: #0284c7 !important;
+    }
+    #scheduleModal #weekScheduleGrid.week-schedule-grid > *:nth-child(3n) {
+      border-top-color: #2563eb !important;
+    }
+
+    body.night-mode #scheduleModal #weekScheduleGrid.week-schedule-grid > * {
+      background: #131c2e !important;
+      border-color: #2c3e5e !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36) !important;
+    }
+
+    /* Разделители между парами внутри одного дня */
+    #scheduleModal #weekScheduleGrid.week-schedule-grid > * > * + *,
+    #scheduleModal #weekScheduleGrid.week-schedule-grid .day-lessons > * + *,
+    #scheduleModal #weekScheduleGrid.week-schedule-grid .lesson-item + .lesson-item,
+    #scheduleModal #weekScheduleGrid.week-schedule-grid .pair-card + .pair-card,
+    #scheduleModal #weekScheduleGrid.week-schedule-grid .schedule-pair + .schedule-pair {
+      border-top: 1px dashed var(--border-subtle, #dbe3ef);
+      padding-top: 9px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      #scheduleModal #weekScheduleGrid.week-schedule-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #scheduleModal #weekScheduleGrid.week-schedule-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+      }
+    }
+  </style>
+
+  <script id="chpk-replacements-btn-sync">
+    (function () {
+      "use strict";
+
+      function getSourceReplacementItems() {
+        const modalList = document.getElementById("modalReplacementsList");
+        const todayList = document.getElementById("todayReplacementsList");
+        const mItems = modalList ? Array.from(modalList.querySelectorAll(".replacement-item")) : [];
+        if (mItems.length) return mItems;
+        return todayList ? Array.from(todayList.querySelectorAll(".replacement-item")) : [];
+      }
+
+      function syncReplacementsBadge() {
+        const modalBadge = document.getElementById("modalReplacementsBadge");
+        if (!modalBadge) return;
+        modalBadge.textContent = String(getSourceReplacementItems().length);
+      }
+
+      function populateReplacementsModalIfEmpty() {
+        const modalList = document.getElementById("modalReplacementsList");
+        if (!modalList) return;
+        if (modalList.querySelectorAll(".replacement-item").length > 0) return;
+
+        const activeCampusBtn = document.querySelector("#replCampusFilterBar .chip-btn.active");
+        const campus = activeCampusBtn ? (activeCampusBtn.dataset.repCampus || "all") : "all";
+        const items = getSourceReplacementItems().filter((el) => {
+          if (campus === "all") return true;
+          return (el.textContent || "").includes(campus);
+        });
+
+        modalList.innerHTML = "";
+        if (!items.length) {
+          modalList.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);padding:10px 4px;">Замен по выбранному фильтру пока нет.</div>';
+          return;
+        }
+        items.forEach((el) => modalList.appendChild(el.cloneNode(true)));
+      }
+
+      document.getElementById("modalOpenReplacementsBtn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        populateReplacementsModalIfEmpty();
+        const repModal = document.getElementById("replacementsModal");
+        if (!repModal) return;
+        repModal.hidden = false;
+        repModal.setAttribute("aria-hidden", "false");
+        repModal.classList.add("open");
+      });
+
+      document.getElementById("replCampusFilterBar")?.addEventListener("click", () => {
+        setTimeout(() => {
+          populateReplacementsModalIfEmpty();
+          syncReplacementsBadge();
+        }, 30);
+      });
+
+      ["#modalReplacementsList", "#todayReplacementsList"].forEach((sel) => {
+        const target = document.querySelector(sel);
+        if (target) {
+          new MutationObserver(syncReplacementsBadge).observe(target, { childList: true, subtree: true });
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", syncReplacementsBadge);
+      setTimeout(syncReplacementsBadge, 300);
+    })();
+  </script>
+</body>
+</html>
